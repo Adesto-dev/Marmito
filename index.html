@@ -4916,34 +4916,43 @@ function checkDirectLink() {
 }
 
 // ===== RECETTE DU JOUR =====
-function getDailyRecipe() {
-  // Le catalogue dépend du forfait : utiliser les 20 premières recettes,
-  // communes à Gratuit, Saveur et Chef, pour un choix identique pour tous.
-  if (!Array.isArray(recipes) || recipes.length === 0) return null;
-  const commonCount = Math.min(20, recipes.length);
+function getDailyRecipe(now = new Date()) {
+  // Rotation déterministe par cuisine, exclusivement dans le catalogue autorisé.
+  if (!Array.isArray(recipes) || !recipes.length) return null;
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(new Date());
+  }).formatToParts(now);
   const datePart = type => Number(parts.find(part => part.type === type).value);
   const dayIndex = Math.floor(Date.UTC(datePart('year'), datePart('month') - 1, datePart('day')) / 86400000);
-  return recipes[dayIndex % commonCount];
+  const groups = new Map();
+  for (const r of recipes) {
+    const region = r.region || '';
+    if (!groups.has(region)) groups.set(region, []);
+    groups.get(region).push(r);
+  }
+  const regions = [...groups.keys()].sort();
+  const mod = (n, m) => ((n % m) + m) % m;
+  const region = regions[mod(dayIndex, regions.length)];
+  const pool = groups.get(region).sort((a,b) => a._marmitoRecipeId - b._marmitoRecipeId);
+  return pool[mod(Math.floor(dayIndex / regions.length), pool.length)];
 }
 function initDailyRecipe() {
   const r = getDailyRecipe();
-  const regionTr = translateMeta('region', r.region);
-  document.getElementById('daily-sub').textContent = regionTr + ' · ' + r.time;
-  if (currentLang === 'en') {
-    document.getElementById('daily-title').textContent = r.title;
-    translateTitles([r.title]).then(trs => {
-      document.getElementById('daily-title').textContent = trs[0] || r.title;
-    });
-  } else {
-    document.getElementById('daily-title').textContent = r.title;
+  const title = document.getElementById('daily-title');
+  const sub = document.getElementById('daily-sub');
+  if (!r) {
+    title.textContent = currentLang === 'en' ? 'No recipe available' : 'Aucune recette disponible';
+    sub.textContent = '';
+    return;
   }
+  sub.textContent = translateMeta('region', r.region) + ' · ' + r.time;
+  title.textContent = currentLang === 'en' ? (marmitoCatalogForRecipe(r)?.title || r.title) : r.title;
 }
 function openDailyRecipe() {
+  const r = getDailyRecipe();
+  if (!r) return;
   window.marmitoV114RecipeMode="random";
-  show(getDailyRecipe());
+  show(r);
   window.scrollTo({ top: document.getElementById('result-card').offsetTop - 20, behavior: 'smooth' });
 }
 
