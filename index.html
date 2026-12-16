@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.37">
+<meta name="marmito-build" content="V107.38">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2521,7 +2521,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 <main class="main"><section class="v31-hero"><div class="v31-intro"><div class="v31-eyebrow">MARMITO  ·  CUISINE DU MONDE</div><div class="tagline">
 <h1 data-i18n="tagline-h1">Qu’est-ce qu’on cuisine ce soir ?</h1>
-<p data-i18n="tagline-p">Choisis ta cuisine et cuisine avec le chrono intégré.</p>
+<p data-i18n="tagline-p">Choisis ta cuisine et prépare tes plats avec le chrono intégré.</p>
 </div></div><div class="daily-card" id="daily-card" onclick="openDailyRecipe()">
 <div>
 <div class="daily-label" data-i18n="daily-label">🌞 Recette du jour</div>
@@ -3674,7 +3674,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
 
   function openTips() {
     if (userPlan !== 'chef') {
-      showToast('Conseils & Astuces est réservé au plan Chef.');
+      showToast(currentLang==='en'?'Tips & Tricks is available exclusively with the Chef plan.':'Conseils & Astuces est réservé au plan Chef.');
       setTimeout(() => drawerAction('upgrade'), 800);
       return;
     }
@@ -4947,8 +4947,19 @@ async function initDailyRecipe(){
   const r=await marmitoLoadDaily();
   const title=document.getElementById('daily-title'),sub=document.getElementById('daily-sub');
   if(!r){title.textContent=currentLang==='en'?'Daily recipe unavailable':'Recette du jour indisponible';sub.textContent='';return;}
-  sub.textContent=translateMeta('region',r.region)+' · '+r.time;
-  title.textContent=currentLang==='en'?(marmitoCatalogForRecipe(r)?.title||r.title):r.title;
+  const en=currentLang==='en', entry=marmitoCatalogForRecipe(r);
+  const sourceTime=String(r.time??'');
+  const curated=en&&typeof entry?.time==='string'?entry.time.trim():'';
+  const local=sourceTime.replace(/de réfrigération/gi,'refrigeration');
+  const timeLabel=curated||(/^[\d\sminh+().–-]+$/i.test(sourceTime)||local!==sourceTime?local:'');
+  sub.textContent=translateMeta('region',r.region)+' · '+(en?(timeLabel||'…'):sourceTime);
+  title.textContent=en?(entry?.title||r.title):r.title;
+  if(en&&!timeLabel){
+    const [time]=await translateTitles([sourceTime]);
+    if(currentLang==='en'&&getDailyRecipe()===r){
+      sub.textContent=translateMeta('region',r.region)+' · '+(time&&time!==sourceTime?time:'Duration unavailable');
+    }
+  }
 }
 async function openDailyRecipe(){
   await initDailyRecipe();const r=getDailyRecipe();
@@ -5826,7 +5837,7 @@ let currentLang = 'fr';
 const i18n = {
   fr: {
     'tagline-h1': 'Qu’est-ce qu’on cuisine ce soir ?',
-    'tagline-p': 'Choisis ta cuisine et cuisine avec le chrono intégré.',
+    'tagline-p': 'Choisis ta cuisine et prépare tes plats avec le chrono intégré.',
     'section-nav': 'Navigation',
     'nav-home': 'Accueil',
     'nav-recipes': 'Recettes',
@@ -5950,7 +5961,7 @@ const i18n = {
   },
   en: {
     'tagline-h1': 'What are we cooking tonight?',
-    'tagline-p': 'Pick your cuisine and cook with the built-in timer.',
+    'tagline-p': 'Choose your cuisine and prepare your dishes with the built-in timer.',
     'section-nav': 'Navigation',
     'nav-home': 'Home',
     'nav-recipes': 'Recipes',
