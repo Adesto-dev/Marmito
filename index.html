@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.16">
+<meta name="marmito-build" content="V107.36">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -4827,7 +4827,7 @@ function toggleShareMenu(recipeUrl){
   menu.id='share-menu';
   menu.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card-bg);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.2);padding:8px;z-index:999;min-width:220px;';
   const options=[
-    {label:'Copier le lien', fn:`navigator.clipboard?navigator.clipboard.writeText(${JSON.stringify(url)}).then(()=>showToast('Lien copié !')):prompt('Copie ce lien :',${JSON.stringify(url)});document.getElementById('share-menu').remove()`},
+    {label:'Copier le lien', fn:()=>{if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('Lien copié !')).catch(()=>prompt('Copie ce lien :',url));else prompt('Copie ce lien :',url);menu.remove();}},
     {label:'💬 WhatsApp', url:'https://wa.me/?text='+encodeURIComponent((currentLang==='en'?'Check out this recipe: ':'Regarde cette recette : ')+url)},
     {label:'✉️ Email', url:'mailto:?subject='+encodeURIComponent('Recette: '+(cur?cur.title:'Marmito'))+'&body='+encodeURIComponent(url)},
     {label:'𝕏 Twitter/X', url:'https://twitter.com/intent/tweet?text='+encodeURIComponent((cur?cur.title:'Marmito')+' 🍲\n')+encUrl},
@@ -4840,7 +4840,7 @@ function toggleShareMenu(recipeUrl){
     btn.onmouseover=()=>btn.style.background='var(--green-light)';
     btn.onmouseout=()=>btn.style.background='none';
     if(o.url) btn.onclick=()=>{window.open(o.url,'_blank');menu.remove();}
-    else btn.onclick=()=>eval(o.fn);
+    else btn.onclick=o.fn;
     menu.appendChild(btn);
   });
   document.body.appendChild(menu);
@@ -6428,10 +6428,10 @@ function generateRecipe(){
   },1000);
 }
 
-// V107.21 — quarante-sept photos de recettes hébergées dans Supabase Storage.
-// Photos 1 à 47, identifiées par recipe_id.
+// V107.36 — 418 références de photos de recettes dans Supabase Storage.
+// Photos 1 à 418, identifiées par recipe_id.
 // Clés = recipe_id Supabase ; ne jamais indexer par le titre traduit.
-const MARMITO_PILOT_RECIPE_PHOTOS = Object.freeze({
+const MARMITO_RECIPE_PHOTOS = Object.freeze({
   1: "https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/1.webp",
   2: "https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/2.webp?v=20261127-2",
   3: "https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/3.webp",
@@ -6852,8 +6852,8 @@ const MARMITO_PILOT_RECIPE_PHOTOS = Object.freeze({
   418: "https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/418.webp"
 });
 function marmitoRecipePhotoUrl(recipe){
-  const raw=(recipe && (MARMITO_PILOT_RECIPE_PHOTOS[recipe._marmitoRecipeId] || recipe._marmitoImageUrl || recipe.image_url)) || '';
-  if(typeof raw!=='string')return '';
+  const raw=(recipe && (MARMITO_RECIPE_PHOTOS[recipe._marmitoRecipeId] || recipe._marmitoImageUrl || recipe.image_url)) || '';
+  if(typeof raw!=='string'||!raw.trim())return '';
   try{
     const url=new URL(raw,location.href);
     return url.protocol==='https:'?url.href:'';
@@ -6935,10 +6935,11 @@ function show(recipe){
   translatedStepTexts=[];
   document.getElementById("result-steps").innerHTML=recipe.steps.map((step,i)=>{
     const text=typeof step==="string"?step:step.text;
+    const safeText=String(text??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const time=(typeof step==="object"&&step.time>0)?step.time:0;
     const{html:iconHtml}=getIcon(step);
     const timer=time>0?"<div class=\"step-timer\"><button class=\"tsb\" onclick=\"startTimer("+i+")\">⏱ "+timerRangeLabel(step)+"</button><span class=\"td\" hidden>"+fmt(time)+"</span><button class=\"tcb\" hidden onclick=\"togglePause("+i+")\" style=\"font-size:11px;padding:0 8px;border-radius:12px;height:28px;background:var(--green);border:none;color:#fff;cursor:pointer\">Pause</button></div>"+timerLongRestNotice(time)+"<div class=\"timer-progress-wrap\"><div class=\"tp\" style=\"height:100%;background:var(--green);border-radius:2px;width:100%;transition:width 1s linear\"></div></div>":"";
-    return "<div class=\"step\" id=\"s"+i+"\"" +(time>0?" data-t=\""+time+"\""+(step.timeMax?" data-tmax=\""+step.timeMax+"\"":""):"")+"><div class=\"step-icon-wrap\">"+iconHtml+"<span class=\"step-num\">"+(i+1)+"</span></div><div class=\"step-content\"><div class=\"v78-step-label\">"+(currentLang==="en"?"STEP ":"ÉTAPE ")+(i+1)+"</div><div class=\"step-text\">"+text+"</div>"+timer+"</div></div>";
+    return "<div class=\"step\" id=\"s"+i+"\"" +(time>0?" data-t=\""+time+"\""+(step.timeMax?" data-tmax=\""+step.timeMax+"\"":""):"")+"><div class=\"step-icon-wrap\">"+iconHtml+"<span class=\"step-num\">"+(i+1)+"</span></div><div class=\"step-content\"><div class=\"v78-step-label\">"+(currentLang==="en"?"STEP ":"ÉTAPE ")+(i+1)+"</div><div class=\"step-text\">"+safeText+"</div>"+timer+"</div></div>";
   }).join("");
   document.getElementById("result-card").classList.add("visible");
   setTimeout(()=>document.getElementById("result-card").scrollIntoView({behavior:"smooth",block:"start"}),80);
