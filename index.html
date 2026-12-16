@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.36">
+<meta name="marmito-build" content="V107.37">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2415,6 +2415,7 @@ body.marmito-v34-inner .v31-hero,body.marmito-v34-inner .v31-discovery,body.marm
   .toast { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
+<style id="marmito-v137-header">@media(min-width:901px){.header .logo-btn{margin-right:24px!important}.header .header-actions{gap:14px!important}.header .recipe-count{white-space:nowrap}}</style>
 </head>
 <body>
 <header class="header">
@@ -3457,7 +3458,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const drawerPlanLabel = userPlan === 'chef' ? '👨‍🍳 Chef' : userPlan === 'saveur' ? '🍽️ Saveur' : 'Gratuit';
       badge.textContent = drawerPlanLabel;
       badge.className = 'drawer-user-plan ' + (userPlan === 'free' ? 'free' : 'pro');
-      document.getElementById('drawer-count').textContent = recipeCount + ' / ' + getPlanLimit() + ' recettes utilisées';
+      document.getElementById('drawer-count').textContent = recipeCount + ' / ' + getPlanLimit() + (currentLang==='en'?' recipes used':' recettes utilisées');
       // Bouton abonnement, visible seulement pour les users gratuits
       const cta = document.getElementById('drawer-sub-cta');
       const subSection = document.getElementById('drawer-sub-section');
@@ -4750,6 +4751,7 @@ const FAV_SVG_EMPTY='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
 function saveFavs(){marmitoScopedSet("marmito-favs",JSON.stringify(favs));}
 function toggleFav(){
   if(!cur)return;
+  if(!recipes.some(r=>r._marmitoRecipeId===cur._marmitoRecipeId)){showToast(currentLang==='en'?'This daily recipe is outside your usual catalogue.':'Cette recette du jour est hors de votre catalogue habituel.');return;}
   const fb=document.getElementById("fav-btn");
   const idx=favs.findIndex(f=>marmitoResolveSaved(f)===cur);
   if(idx>=0){
@@ -4916,45 +4918,46 @@ function checkDirectLink() {
 }
 
 // ===== RECETTE DU JOUR =====
-function getDailyRecipe(now = new Date()) {
-  // Rotation déterministe par cuisine, exclusivement dans le catalogue autorisé.
-  if (!Array.isArray(recipes) || !recipes.length) return null;
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(now);
-  const datePart = type => Number(parts.find(part => part.type === type).value);
-  const dayIndex = Math.floor(Date.UTC(datePart('year'), datePart('month') - 1, datePart('day')) / 86400000);
-  const groups = new Map();
-  for (const r of recipes) {
-    const region = r.region || '';
-    if (!groups.has(region)) groups.set(region, []);
-    groups.get(region).push(r);
-  }
-  const regions = [...groups.keys()].sort();
-  const mod = (n, m) => ((n % m) + m) % m;
-  const region = regions[mod(dayIndex, regions.length)];
-  const pool = groups.get(region).sort((a,b) => a._marmitoRecipeId - b._marmitoRecipeId);
-  return pool[mod(Math.floor(dayIndex / regions.length), pool.length)];
+// V107.37: one server-selected daily recipe, separate from the allowed catalogue.
+let marmitoDaily=null, marmitoDailyDate='', marmitoDailyUser='', marmitoDailyPending=null;
+function marmitoTorontoDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function getDailyRecipe(){return currentUser?.id===marmitoDailyUser && marmitoDailyDate===marmitoTorontoDate()?marmitoDaily:null;}
+async function marmitoLoadDaily(){
+  if(!currentUser?.id)return null;
+  if(getDailyRecipe())return getDailyRecipe();
+  const uid=currentUser.id, day=marmitoTorontoDate();
+  if(marmitoDailyPending?.uid===uid && marmitoDailyPending?.day===day)return marmitoDailyPending.promise;
+  const job={uid,day};
+  job.promise=(async()=>{
+    try{
+      const {data,error}=await sb.rpc('marmito_get_daily_recipe');
+      if(error||!Array.isArray(data)||data.length!==1)throw new Error(error?.message||'Daily recipe unavailable');
+      const {recipe_id,recipe_fr:fr,recipe_en:en}=data[0];
+      if(!Number.isInteger(recipe_id)||recipe_id<1||recipe_id>418||!fr?.title||!Array.isArray(fr.ingredients)||!Array.isArray(fr.steps)||!en?.title)throw new Error('Invalid daily recipe');
+      if(currentUser?.id!==uid||marmitoTorontoDate()!==day)return null;
+      marmitoDaily=recipes.find(r=>r._marmitoRecipeId===recipe_id)||{...fr,_marmitoRecipeId:recipe_id,_marmitoDailyEN:en};
+      marmitoDailyDate=day;marmitoDailyUser=uid;
+      return marmitoDaily;
+    }catch(e){console.warn('[Marmito] daily recipe:',e.message);return null;}
+    finally{if(marmitoDailyPending===job)marmitoDailyPending=null;}
+  })();
+  marmitoDailyPending=job;return job.promise;
 }
-function initDailyRecipe() {
-  const r = getDailyRecipe();
-  const title = document.getElementById('daily-title');
-  const sub = document.getElementById('daily-sub');
-  if (!r) {
-    title.textContent = currentLang === 'en' ? 'No recipe available' : 'Aucune recette disponible';
-    sub.textContent = '';
-    return;
-  }
-  sub.textContent = translateMeta('region', r.region) + ' · ' + r.time;
-  title.textContent = currentLang === 'en' ? (marmitoCatalogForRecipe(r)?.title || r.title) : r.title;
+async function initDailyRecipe(){
+  const r=await marmitoLoadDaily();
+  const title=document.getElementById('daily-title'),sub=document.getElementById('daily-sub');
+  if(!r){title.textContent=currentLang==='en'?'Daily recipe unavailable':'Recette du jour indisponible';sub.textContent='';return;}
+  sub.textContent=translateMeta('region',r.region)+' · '+r.time;
+  title.textContent=currentLang==='en'?(marmitoCatalogForRecipe(r)?.title||r.title):r.title;
 }
-function openDailyRecipe() {
-  const r = getDailyRecipe();
-  if (!r) return;
-  window.marmitoV114RecipeMode="random";
-  show(r);
-  window.scrollTo({ top: document.getElementById('result-card').offsetTop - 20, behavior: 'smooth' });
+async function openDailyRecipe(){
+  await initDailyRecipe();const r=getDailyRecipe();
+  if(!r){showToast(currentLang==='en'?'Daily recipe unavailable':'Recette du jour indisponible');return;}
+  window.marmitoV114RecipeMode='random';show(r);
 }
+// Refresh on return to the tab and after a Toronto date change.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser&&!getDailyRecipe())initDailyRecipe();});
+setInterval(()=>{if(currentUser&&!document.hidden&&!getDailyRecipe())initDailyRecipe();},60000);
 
 // ===== PLAN DE REPAS 7 JOURS =====
 const JOURS_KEYS = ['plan-lbl-mon','plan-lbl-tue','plan-lbl-wed','plan-lbl-thu','plan-lbl-fri','plan-lbl-sat','plan-lbl-sun'];
@@ -6428,7 +6431,7 @@ function generateRecipe(){
   },1000);
 }
 
-// V107.36 — 418 références de photos de recettes dans Supabase Storage.
+// V107.37 — 418 références de photos de recettes dans Supabase Storage.
 // Photos 1 à 418, identifiées par recipe_id.
 // Clés = recipe_id Supabase ; ne jamais indexer par le titre traduit.
 const MARMITO_RECIPE_PHOTOS = Object.freeze({
@@ -6955,7 +6958,7 @@ function show(recipe){
 // Curated English recipe translations: first reviewed batch. French source recipes are unchanged.
 let MARMITO_EN_CATALOG_V1={};
 function marmitoCatalogForRecipe(recipe){
- const entry=recipe&&MARMITO_EN_CATALOG_V1[recipe.title];
+ const entry=recipe&&(recipe._marmitoDailyEN||MARMITO_EN_CATALOG_V1[recipe.title]);
  if(!entry||!Array.isArray(entry.sourceSteps)||entry.sourceSteps.length!==recipe.steps.length)return null;
  return entry.sourceSteps.every((source,i)=>source===(typeof recipe.steps[i]==='string'?recipe.steps[i]:recipe.steps[i].text))?entry:null;
 }
@@ -10426,8 +10429,8 @@ function enhanceDaily(){
  const r=typeof getDailyRecipe==='function'?getDailyRecipe():null;
  const url=r&&typeof marmitoRecipePhotoUrl==='function'?marmitoRecipePhotoUrl(r):'';
  if(!url){card.classList.remove('m124-daily-photo');card.style.removeProperty('--m124-daily-url');return;}
- const img=new Image();img.onload=()=>{card.style.setProperty('--m124-daily-url','url("'+url+'")');card.classList.add('m124-daily-photo')};
- img.onerror=()=>{card.classList.remove('m124-daily-photo');card.style.removeProperty('--m124-daily-url')};img.src=url;
+ const img=new Image();img.onload=()=>{if(getDailyRecipe()!==r)return;card.style.setProperty('--m124-daily-url','url("'+url+'")');card.classList.add('m124-daily-photo')};
+ img.onerror=()=>{if(getDailyRecipe()!==r)return;card.classList.remove('m124-daily-photo');card.style.removeProperty('--m124-daily-url')};img.src=url;
 }
 function wrap(name,after){const original=window[name];if(typeof original!=='function')return;window[name]=function(...args){const result=original.apply(this,args);if(result&&typeof result.then==='function')return result.then(value=>{after();return value});after();return result;};}
 function install(){wrap('openHistory',enhanceHistory);wrap('marmitoOpenFavoritesPage',enhanceFavorites);wrap('initDailyRecipe',enhanceDaily);enhanceDaily();}
