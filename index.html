@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.43">
+<meta name="marmito-build" content="V107.44">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2030,7 +2030,7 @@ body.marmito-v34-inner .v31-hero,body.marmito-v34-inner .v31-discovery,body.marm
 #drawer .v88-chevron{width:9px;height:9px;flex:none;border-right:2px solid #c4d6c4;border-bottom:2px solid #c4d6c4;transform:rotate(45deg);transition:transform .2s;margin-right:5px}
 #drawer .v88-menu-group[open] .v88-chevron{transform:rotate(225deg)}
 #drawer .v88-menu-children{margin:2px 0 9px 13px!important;padding:5px 0 5px 13px!important;border-left:1px solid #ffffff35!important;background:#ffffff08!important;border-radius:0 13px 13px 0!important}
-#drawer .v88-menu-children .drawer-item{display:block!important;min-height:40px!important;padding:10px 12px!important;margin:1px 0!important;border-radius:10px!important;background:transparent!important;color:#dceade!important;font-size:13px!important;text-align:left!important;width:100%!important}
+#drawer .v88-menu-children .drawer-item{display:block!important;min-height:44px!important;padding:10px 12px!important;margin:1px 0!important;border-radius:10px!important;background:transparent!important;color:#dceade!important;font-size:13px!important;text-align:left!important;width:100%!important}
 #drawer .v88-menu-children .drawer-item:hover{background:#ffffff1a!important;color:white!important}
 #drawer .v88-sub-section{padding:5px 10px 0!important}
 #drawer .v88-sub-section .drawer-divider{background:#ffffff2b!important}
@@ -3165,6 +3165,11 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       await refreshPlan();
       history.replaceState({}, '', '/');
     }
+    if(new URLSearchParams(location.search).get('billing')==='1'){
+      history.replaceState({}, '', '/');
+      if(document.getElementById('marmito-subscription-overlay'))manageSubscription();
+      else document.addEventListener('DOMContentLoaded',()=>manageSubscription(),{once:true});
+    }
   }
 
   async function loadUserProfile() {
@@ -3386,7 +3391,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     const act = document.getElementById('p-actions');
     if (!isPaid) {
       act.innerHTML = '<button class="btn-profile-upgrade" onclick="startUpgrade(this)">' +
-        (currentLang === 'en' ? 'Upgrade from $3.99/month' : 'Passer à Saveur dès 3,99$/mois') + '</button>';
+        (currentLang === 'en' ? 'Upgrade from $3.99/month' : 'Passer à Saveur dès 3,99$/mois') + '</button>' +
+        '<button class="btn-manage-portal" onclick="manageSubscription()">' + (currentLang==='en'?'⚙️ Manage subscription':'⚙️ Gérer mon abonnement') + '</button>';
     } else {
       act.innerHTML = '<button class="btn-manage-portal" onclick="manageSubscription()">⚙️ ' +
         (currentLang === 'en' ? 'Manage subscription' : 'Gérer mon abonnement') + '</button>';
@@ -3459,16 +3465,12 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       badge.textContent = drawerPlanLabel;
       badge.className = 'drawer-user-plan ' + (userPlan === 'free' ? 'free' : 'pro');
       document.getElementById('drawer-count').textContent = recipeCount + ' / ' + getPlanLimit() + (currentLang==='en'?' recipes used':' recettes utilisées');
-      // Bouton abonnement, visible seulement pour les users gratuits
+      // Billing management is available for all authenticated users.
       const cta = document.getElementById('drawer-sub-cta');
       const subSection = document.getElementById('drawer-sub-section');
-      if (userPlan === 'free') {
-        cta.innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>';
-        if (subSection) subSection.style.display = '';
-      } else {
-        cta.innerHTML = '';
-        if (subSection) subSection.style.display = 'none';
-      }
+      const manage = '<button class="drawer-item manage-cta" data-v88-fr="Gérer mon abonnement" data-v88-en="Manage subscription" onclick="drawerAction(\'manage\')">'+(currentLang==='en'?'Manage subscription':'Gérer mon abonnement')+'</button>';
+      cta.innerHTML = (userPlan==='free' ? '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>' : '') + manage;
+      if(subSection)subSection.style.display='';
       document.getElementById('drawer-bottom').style.display = 'block';
     } else {
       userEl.classList.remove('show');
@@ -4070,16 +4072,160 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     else if (action === 'share-app') { setTimeout(()=>openReferral(), 320); }
   }
 
-  async function manageSubscription() {
-    const { data } = await sb.from('profiles').select('stripe_customer_id').eq('id', currentUser.id).single();
-    if (!data || !data.stripe_customer_id) { showToast(t('toast-no-sub')); return; }
-    const { data: authSession } = await sb.auth.getSession();
-    const token = authSession?.session?.access_token;
-    if (!token) { showToast('Session expirée, reconnecte-toi.', 'error'); return; }
-    const r = await fetch('/api/create-portal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({}) });
-    const json = await r.json();
-    if (json.url) window.location.href = json.url;
-    else showToast(t('toast-error-retry'), 'error');
+  // V107.44: dedicated account billing page. Stripe is the authority for actual billing.
+  let marmitoBillingState = null;
+  let marmitoBillingTicket = 0;
+  let marmitoBillingBusy = false;
+  let marmitoBillingError = '';
+  let marmitoBillingFocus = null;
+  let marmitoBillingOverflow = '';
+  let marmitoCheckoutBusy = false;
+
+  function marmitoBillingText(fr,en){return currentLang==='en'?en:fr;}
+  function marmitoBillingName(plan){
+    return plan==='chef'?'Marmito Chef':plan==='saveur'?'Marmito Saveur':marmitoBillingText('Découverte — Gratuit','Discovery — Free');
+  }
+  function marmitoBillingVisible(){return !!document.getElementById('marmito-subscription-overlay')?.classList.contains('open');}
+  function marmitoBillingSafeUrl(raw,host){
+    try {
+      const u=new URL(raw);
+      return u.protocol==='https:'&&u.hostname===host&&!u.username&&!u.password&&!u.port?u.href:null;
+    } catch(e){return null;}
+  }
+  function marmitoBillingRender(){
+    const root=document.getElementById('marmito-subscription-overlay');
+    if(!root||!marmitoBillingVisible())return;
+    const tr=marmitoBillingText;
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    const show=(id,visible)=>{const el=document.getElementById(id);if(el)el.hidden=!visible;};
+    root.querySelectorAll('[data-v88-fr][data-v88-en]').forEach(el=>el.textContent=el.getAttribute(currentLang==='en'?'data-v88-en':'data-v88-fr'));
+    const info=marmitoBillingState;
+    const base=info?.plan||userBasePlan;
+    set('ms-current-plan',marmitoBillingName(base));
+    set('ms-access',tr('Accès actuel : ','Current access: ')+marmitoBillingName(userPlan)+' · '+getPlanLimit()+tr(' recettes',' recipes'));
+    show('ms-bonus',base!==userPlan);
+    if(base!==userPlan){
+      let expires='';
+      if(userBonusExpires&&Number.isFinite(new Date(userBonusExpires).getTime()))
+        expires=' '+new Date(userBonusExpires).toLocaleDateString(currentLang==='en'?'en-CA':'fr-CA',{year:'numeric',month:'long',day:'numeric',timeZone:'America/Toronto'});
+      set('ms-bonus',tr('Un avantage temporaire augmente votre accès. Fin du bonus :','A temporary benefit increases your access. Bonus ends:')+expires);
+    }
+    let status='', detail='';
+    if(!info){
+      status=marmitoBillingError?tr('Facturation non vérifiée','Billing not verified'):tr('Vérification en cours…','Checking billing…');
+      detail=marmitoBillingError?tr('Réessayez ou contactez-nous. Aucune modification n’a été effectuée.','Try again or contact us. No changes were made.'):'';
+    } else if(info.state==='unlinked'){
+      status=tr('Aucun compte Stripe associé','No Stripe account linked');
+      detail=base==='free'?tr('Vous n’avez pas de facturation Stripe associée à ce profil.','There is no Stripe billing account linked to this profile.'):tr('Votre accès à Marmito est actif, mais il n’est pas associé à une facturation Stripe vérifiable. Si vous payez déjà, contactez-nous avant toute nouvelle souscription.','Your Marmito access is active, but it is not linked to verifiable Stripe billing. If you are already paying, contact us before subscribing again.');
+    } else if(info.state==='none'){
+      status=tr('Aucun abonnement en cours chez Stripe','No current Stripe subscription');
+      detail=info.canCheckout?tr('Vous pouvez consulter vos anciennes factures ou choisir un forfait.','You can view past invoices or choose a plan.'):tr('Votre accès Marmito doit encore être vérifié. Contactez-nous si nécessaire.','Your Marmito access still needs to be checked. Contact us if needed.');
+    } else if(info.state==='active'){
+      status=info.cancelScheduled?tr('Résiliation programmée','Cancellation scheduled'):tr('Abonnement Stripe actif','Active Stripe subscription');
+      detail=info.billingPlan?marmitoBillingName(info.billingPlan):tr('Forfait facturé : consultez Stripe.','Billing plan: see Stripe.');
+      if(info.billingPlan&&info.billingPlan!==base)detail+=' · '+tr('Un changement de droits peut être en cours de synchronisation.','An access change may still be syncing.');
+    } else {
+      status=tr('Facturation à vérifier','Billing needs attention');
+      detail=tr('Consultez votre portail Stripe ou contactez-nous avant de souscrire un autre forfait.','Check your Stripe portal or contact us before starting another plan.');
+    }
+    set('ms-status',status);set('ms-detail',detail);
+    const when=info?.cancelAt||info?.periodEnd;
+    show('ms-date',!!when&&info?.state==='active'&&(!info.cancelScheduled||!!info.cancelAt));
+    if(when&&info?.state==='active'){
+      set('ms-date',tr(info.cancelAt?'Date de fin prévue : ':'Fin de la période en cours : ',info.cancelAt?'Scheduled end date: ':'Current billing period ends: ')+new Date(when*1000).toLocaleDateString(currentLang==='en'?'en-CA':'fr-CA',{dateStyle:'long',timeZone:'America/Toronto'}));
+    }
+    show('ms-change',!!info?.canChange);
+    show('ms-cancel',!!info?.canCancel&&!info?.cancelScheduled);
+    show('ms-payment',!!info?.canManage);
+    show('ms-manage',!!info?.canManage);
+    show('ms-compare',!!info?.canCheckout);
+    show('ms-portal-note',!!info?.canManage);
+    show('ms-error',!!marmitoBillingError);
+    set('ms-error',marmitoBillingError);
+    show('ms-retry',!info||marmitoBillingError);
+    root.querySelectorAll('[data-ms-action]').forEach(btn=>btn.disabled=marmitoBillingBusy);
+  }
+  async function marmitoBillingRequest(action, uid){
+    const {data}=await sb.auth.getSession();
+    const session=data?.session;
+    const token=session?.access_token;
+    if(!token||session.user?.id!==uid||currentUser?.id!==uid)throw new Error('session');
+    const response=await fetch('/api/create-portal',{
+      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({action})
+    });
+    const json=await response.json();
+    if(!response.ok)throw new Error('billing');
+    return json;
+  }
+  async function marmitoBillingRefresh(){
+    if(!marmitoBillingVisible()||!currentUser?.id)return;
+    const uid=currentUser.id, ticket=++marmitoBillingTicket;
+    marmitoBillingState=null;marmitoBillingBusy=true;marmitoBillingError='';marmitoBillingRender();
+    try{
+      const info=await marmitoBillingRequest('status',uid);
+      if(ticket!==marmitoBillingTicket||!marmitoBillingVisible()||currentUser?.id!==uid)return;
+      if(!['free','saveur','chef'].includes(info?.plan)||!['unlinked','none','active','attention'].includes(info?.state)||typeof info.canManage!=='boolean'||typeof info.canCheckout!=='boolean')throw new Error('status');
+      marmitoBillingState=info;
+    }catch(e){
+      if(ticket!==marmitoBillingTicket||!marmitoBillingVisible()||currentUser?.id!==uid)return;
+      marmitoBillingError=marmitoBillingText('Impossible de vérifier la facturation pour le moment.','Unable to check billing right now.');
+    }finally{
+      if(ticket===marmitoBillingTicket){marmitoBillingBusy=false;marmitoBillingRender();}
+    }
+  }
+  function manageSubscription(){
+    if(!authReady||!currentUser?.id){showToast(marmitoBillingText('Veuillez vous reconnecter ou patienter.','Please sign in again or wait.'));return;}
+    const root=document.getElementById('marmito-subscription-overlay');
+    if(!root)return;
+    if(marmitoBillingVisible()){marmitoBillingRefresh();return;}
+    marmitoBillingFocus=document.activeElement;
+    marmitoBillingOverflow=document.body.style.overflow;
+    root.classList.add('open');
+    document.body.style.overflow='hidden';
+    root.querySelector('.ms-scroll').scrollTop=0;
+    document.getElementById('ms-back')?.focus();
+    marmitoBillingRefresh();
+  }
+  function closeMarmitoSubscription(restoreFocus=true){
+    const root=document.getElementById('marmito-subscription-overlay');
+    if(!root?.classList.contains('open'))return;
+    ++marmitoBillingTicket;
+    root.classList.remove('open');
+    marmitoBillingState=null;marmitoBillingBusy=false;marmitoBillingError='';
+    document.body.style.overflow=marmitoBillingOverflow;
+    if(restoreFocus&&marmitoBillingFocus?.isConnected&&marmitoBillingFocus.getClientRects().length)marmitoBillingFocus.focus();
+    marmitoBillingFocus=null;
+  }
+  function marmitoBillingCompare(){
+    if(!marmitoBillingState?.canCheckout)return;
+    closeMarmitoSubscription(false);openPricing();
+  }
+  function marmitoBillingContact(){
+    closeMarmitoSubscription(false);
+    // Contact is a separate screen; close other billing/profile sheets immediately.
+    document.getElementById('profile-overlay')?.classList.remove('open','visible');
+    document.getElementById('pricing-overlay')?.classList.remove('open','visible');
+    openContact();
+  }
+  async function marmitoBillingAction(action){
+    if(!marmitoBillingVisible()||!currentUser?.id||!marmitoBillingState||marmitoBillingBusy)return;
+    const info=marmitoBillingState;
+    if(action==='change'?!info.canChange:action==='cancel'?(!info.canCancel||info.cancelScheduled):!info.canManage)return;
+    const uid=currentUser.id,ticket=++marmitoBillingTicket;
+    marmitoBillingBusy=true;marmitoBillingError='';marmitoBillingRender();
+    try{
+      const json=await marmitoBillingRequest(action,uid);
+      if(ticket!==marmitoBillingTicket||!marmitoBillingVisible()||currentUser?.id!==uid)return;
+      const url=marmitoBillingSafeUrl(json?.url,'billing.stripe.com');
+      if(!url)throw new Error('url');
+      window.location.href=url;
+    }catch(e){
+      if(ticket!==marmitoBillingTicket||!marmitoBillingVisible()||currentUser?.id!==uid)return;
+      marmitoBillingError=marmitoBillingText('Le portail Stripe n’a pas pu s’ouvrir. Réessayez, utilisez le portail général ou contactez-nous.','Stripe’s portal could not be opened. Try again, use the general portal, or contact us.');
+    }finally{
+      if(ticket===marmitoBillingTicket){marmitoBillingBusy=false;marmitoBillingRender();}
+    }
   }
 
   function startUpgrade(btnEl) {
@@ -4089,7 +4235,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
 
   // V59: le plan courant est determine par le profil charge, jamais fixe dans le HTML.
   function syncPricingCurrentPlan() {
-    const active = ['free', 'saveur', 'chef'].includes(userPlan) ? userPlan : 'free';
+    const active = ['free', 'saveur', 'chef'].includes(userBasePlan) ? userBasePlan : 'free';
     const config = [
       ['free', 'btn-free', currentLang==='en'?'Discovery':'Découverte'],
       ['saveur', 'btn-saveur', 'Saveur'],
@@ -4099,13 +4245,13 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const btn = document.getElementById(id);
       if (!btn) continue;
       const current = plan === active;
-      btn.disabled = current || plan === 'free';
-      btn.classList.toggle('free-btn', current || plan === 'free');
-      btn.classList.toggle('pro-btn', !current && plan !== 'free');
+      btn.disabled = current;
+      btn.classList.toggle('free-btn', current);
+      btn.classList.toggle('pro-btn', !current);
       btn.textContent = current
         ? (currentLang === 'en' ? 'Your current plan' : 'Ton plan actuel')
-        : plan === 'free'
-          ? (currentLang === 'en' ? 'Free plan' : 'Forfait gratuit')
+        : active !== 'free'
+          ? (plan === 'free' ? marmitoBillingText('Résilier mon abonnement →','Cancel subscription →') : marmitoBillingText('Changer de forfait →','Change plan →'))
           : (currentLang === 'en' ? 'Choose ' : 'Choisir ') + name + ' →';
       const card = btn.closest('.plan-card');
       if (card) {
@@ -4127,24 +4273,29 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   }
 
   async function startCheckout(plan, btnEl) {
-    if (!currentUser) return;
-    const orig = btnEl ? btnEl.textContent : '';
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Chargement...'; }
-    try {
-      const { data: authSession } = await sb.auth.getSession();
-      const token = authSession?.session?.access_token;
-      if (!token) throw new Error('Session expirée, reconnecte-toi.');
-      const res = await fetch('/api/create-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ plan })
-      });
-      const { url, error } = await res.json();
-      if (error) throw new Error(error);
-      window.location.href = url;
-    } catch (e) {
-      alert('Erreur: ' + e.message);
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+    if(!currentUser?.id||!['saveur','chef'].includes(plan)||marmitoCheckoutBusy)return;
+    if(userBasePlan!=='free'){manageSubscription();return;}
+    const uid=currentUser.id,orig=btnEl?.textContent||'';
+    marmitoCheckoutBusy=true;
+    if(btnEl){btnEl.disabled=true;btnEl.textContent=marmitoBillingText('Chargement…','Loading…');}
+    try{
+      const {data:authSession}=await sb.auth.getSession();
+      const session=authSession?.session;
+      if(!session?.access_token||session.user?.id!==uid||currentUser?.id!==uid)throw new Error('session');
+      const res=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({plan})});
+      const json=await res.json();
+      if(currentUser?.id!==uid||!document.getElementById('pricing-overlay')?.classList.contains('open'))return;
+      if(res.status===409&&json.code==='MANAGE_SUBSCRIPTION'){manageSubscription();return;}
+      if(res.status===409&&json.code==='CHECKOUT_PENDING'){showToast(marmitoBillingText('Une autre session de paiement est déjà ouverte. Terminez-la ou attendez son expiration.','Another checkout is open. Complete it or wait for it to expire.'),'error');return;}
+      const url=marmitoBillingSafeUrl(json?.url,'checkout.stripe.com');
+      if(!res.ok||!url)throw new Error('checkout');
+      window.location.href=url;
+    }catch(e){
+      showToast(marmitoBillingText('Impossible d’ouvrir le paiement. Réessayez ou contactez-nous.','Unable to open checkout. Try again or contact us.'),'error');
+    }finally{
+      marmitoCheckoutBusy=false;
+      if(btnEl){btnEl.textContent=orig;btnEl.disabled=false;}
+      syncPricingCurrentPlan();
     }
   }
 
@@ -6228,6 +6379,7 @@ function applyLang() {
   }
   if(typeof window.marmitoV95PricingUpdate==='function')window.marmitoV95PricingUpdate();
   if(document.getElementById('pricing-overlay')?.classList.contains('open'))syncPricingCurrentPlan();
+  marmitoBillingRender();
   if(typeof window.marmitoV105RefreshLanguage==='function')window.marmitoV105RefreshLanguage();
   const anotherBtn=document.getElementById('gen-btn');
   if(anotherBtn && !anotherBtn.disabled && cur && document.getElementById('result-card')?.classList.contains('visible')) {
@@ -6327,6 +6479,7 @@ function toggleLang() {
 }
 
 function goHome() {
+  closeMarmitoSubscription(false);
   if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   const ids = ['fav-panel','result-card'];
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('visible'); });
@@ -7530,7 +7683,7 @@ applyLang();
 <div class="plan-price free" data-v88-fr="Gratuit" data-v88-en="Free">Gratuit</div>
 </div>
 <ul class="plan-features"><li>20 recettes</li><li>Recherche et filtres de base</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses : 3 recettes</li></ul>
-<button class="plan-btn free-btn" disabled="" id="btn-free" type="button">Ton plan actuel</button>
+<button class="plan-btn free-btn" disabled="" id="btn-free" onclick="manageSubscription()" type="button">Ton plan actuel</button>
 </div>
 <!-- Saveur (5.99/mois) -->
 <div class="plan-card featured">
@@ -8612,6 +8765,7 @@ function marmitoV41SyncProfile(){
  ];
  const pageClassNames=['profile-overlay','history-overlay','shopping-overlay','plan-overlay'];
  function closeScreens(){
+  closeMarmitoSubscription(false);
   if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   // V62: fermer Administration via son cycle de vie avant de masquer son overlay.
   // Sans cela, le piège de focus (keydown en capture) reste actif et peut bloquer
@@ -10734,5 +10888,93 @@ html body #mb-menu.v115-menu{min-width:44px!important}
  html body .header #lang-btn{height:44px!important;width:44px!important;flex:0 0 44px!important}
 }
 </style>
+<!-- V107.44 — subscription management. No payment is initiated merely by opening this page. -->
+<section id="marmito-subscription-overlay" role="dialog" aria-modal="true" aria-labelledby="ms-title">
+  <header class="ms-header">
+    <button type="button" id="ms-back" class="ms-back" onclick="closeMarmitoSubscription()" aria-label="Retour / Back">←</button>
+    <h2 id="ms-title" data-v88-fr="Mon abonnement" data-v88-en="My subscription">Mon abonnement</h2>
+  </header>
+  <div class="ms-scroll">
+    <div class="ms-content">
+      <article class="ms-plan">
+        <p class="ms-kicker" data-v88-fr="FORFAIT ACTUEL" data-v88-en="CURRENT PLAN">FORFAIT ACTUEL</p>
+        <h3 id="ms-current-plan"></h3>
+        <p id="ms-access"></p>
+        <p id="ms-bonus" hidden></p>
+      </article>
+      <article class="ms-card">
+        <h3 data-v88-fr="Facturation" data-v88-en="Billing">Facturation</h3>
+        <div class="ms-status-box" role="status" aria-live="polite">
+          <strong id="ms-status"></strong>
+          <p id="ms-detail"></p>
+          <p id="ms-date" hidden></p>
+        </div>
+        <div class="ms-actions">
+          <button type="button" class="ms-primary" data-ms-action id="ms-change" onclick="marmitoBillingAction('change')" hidden data-v88-fr="Changer de forfait" data-v88-en="Change plan">Changer de forfait</button>
+          <button type="button" class="ms-primary" data-ms-action id="ms-compare" onclick="marmitoBillingCompare()" hidden data-v88-fr="Comparer les forfaits" data-v88-en="Compare plans">Comparer les forfaits</button>
+          <button type="button" class="ms-secondary" data-ms-action id="ms-payment" onclick="marmitoBillingAction('payment')" hidden data-v88-fr="Modifier le moyen de paiement" data-v88-en="Update payment method">Modifier le moyen de paiement</button>
+          <button type="button" class="ms-secondary" data-ms-action id="ms-manage" onclick="marmitoBillingAction('manage')" hidden data-v88-fr="Factures et portail Stripe" data-v88-en="Invoices and Stripe portal">Factures et portail Stripe</button>
+          <button type="button" class="ms-danger" data-ms-action id="ms-cancel" onclick="marmitoBillingAction('cancel')" hidden data-v88-fr="Résilier mon abonnement" data-v88-en="Cancel my subscription">Résilier mon abonnement</button>
+        </div>
+        <p class="ms-note" id="ms-portal-note" hidden data-v88-fr="Stripe affiche les tarifs, la date d'effet et les éventuels ajustements avant toute confirmation. Aucun changement n'est effectué en ouvrant le portail." data-v88-en="Stripe shows the price, effective date and any adjustments before confirmation. Opening the portal does not make changes.">Stripe affiche les tarifs, la date d'effet et les éventuels ajustements avant toute confirmation. Aucun changement n'est effectué en ouvrant le portail.</p>
+        <p id="ms-error" role="alert" hidden></p>
+        <button type="button" class="ms-secondary" data-ms-action id="ms-retry" onclick="marmitoBillingRefresh()" hidden data-v88-fr="Actualiser la facturation" data-v88-en="Refresh billing">Actualiser la facturation</button>
+      </article>
+      <article class="ms-help">
+        <h3 data-v88-fr="Besoin d’aide ?" data-v88-en="Need help?">Besoin d’aide ?</h3>
+        <p data-v88-fr="Un forfait ou un paiement ne correspond pas à votre compte ?" data-v88-en="Does a plan or payment not match your account?">Un forfait ou un paiement ne correspond pas à votre compte ?</p>
+        <button type="button" class="ms-secondary" onclick="marmitoBillingContact()" data-v88-fr="Nous contacter" data-v88-en="Contact us">Nous contacter</button>
+      </article>
+    </div>
+  </div>
+</section>
+<style id="marmito-v10744-subscription">
+#marmito-subscription-overlay{display:none;position:fixed;inset:0;z-index:1700;background:#f7f6ed;color:#29452c;overflow:hidden}
+#marmito-subscription-overlay.open{display:flex;flex-direction:column}
+#marmito-subscription-overlay [hidden]{display:none!important}
+#marmito-subscription-overlay .ms-header{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,5vw) 8px;background:#244934;color:#fff;flex:0 0 auto}
+#marmito-subscription-overlay .ms-header h2{font-family:Georgia,serif;font-size:clamp(22px,3vw,30px);margin:0;color:#fff;line-height:1.2}
+#marmito-subscription-overlay .ms-back{width:44px;min-width:44px;height:44px;flex:0 0 44px;background:#ffffff18;color:#fff;border:1px solid #ffffff42;border-radius:12px;font-size:25px}
+#marmito-subscription-overlay .ms-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#marmito-subscription-overlay .ms-content{max-width:840px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(15px,4vw,34px) 45px}
+#marmito-subscription-overlay .ms-plan{background:linear-gradient(120deg,#e9e6d5,#e4ebd6);border:1px solid #d9dfce;border-radius:23px;padding:clamp(22px,4vw,36px);margin-bottom:20px}
+#marmito-subscription-overlay .ms-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;color:#58704d;margin:0 0 12px}
+#marmito-subscription-overlay h3{font:700 clamp(19px,3vw,24px)/1.2 Georgia,serif;color:#29452c;margin:0 0 10px}
+#marmito-subscription-overlay .ms-plan h3{font-size:clamp(27px,5vw,38px)}
+#marmito-subscription-overlay p{font-size:14px;line-height:1.6;color:#586654;margin:6px 0;overflow-wrap:anywhere}
+#marmito-subscription-overlay #ms-bonus{font-size:13px}
+#marmito-subscription-overlay .ms-card,#marmito-subscription-overlay .ms-help{border:1px solid #dfe5d7;background:#fffdf8;border-radius:20px;padding:clamp(18px,3vw,27px);margin-bottom:18px}
+#marmito-subscription-overlay .ms-status-box{background:#eff3e7;padding:14px 16px;border-radius:12px;margin:12px 0 18px}
+#marmito-subscription-overlay .ms-status-box strong{font-size:15px;color:#29452c;display:block}
+#marmito-subscription-overlay .ms-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#marmito-subscription-overlay button{min-height:44px;box-sizing:border-box;font-family:inherit;font-size:14px;font-weight:700;line-height:1.35;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+#marmito-subscription-overlay .ms-back{font-size:25px}
+#marmito-subscription-overlay .ms-primary,#marmito-subscription-overlay .ms-secondary,#marmito-subscription-overlay .ms-danger{padding:13px 16px;border-radius:12px;font-size:14px;font-family:inherit;font-weight:700;min-width:0;text-align:center}
+#marmito-subscription-overlay .ms-primary{background:#244934;color:#fff;border:1px solid #244934}
+#marmito-subscription-overlay .ms-secondary{background:#fff;color:#355137;border:1px solid #d5dfce}
+#marmito-subscription-overlay .ms-danger{background:#fff4ed;color:#8f3826;border:1px solid #ead4c7}
+#marmito-subscription-overlay button:disabled{opacity:.55;cursor:wait}
+#marmito-subscription-overlay button:focus-visible{outline:2px solid #607b4d;outline-offset:3px}
+#marmito-subscription-overlay .ms-note{font-size:12px;margin-top:16px}
+#marmito-subscription-overlay #ms-error{background:#fff1eb;color:#8c3d25;border-radius:10px;padding:10px;margin:14px 0}
+#marmito-subscription-overlay #ms-retry,#marmito-subscription-overlay .ms-help button{margin-top:10px}
+@media(max-width:700px){#marmito-subscription-overlay{bottom:var(--marmito-bottom-navigation-height,110px)}#marmito-subscription-overlay .ms-content{padding-bottom:22px}}
+@media(max-width:540px){#marmito-subscription-overlay .ms-actions{grid-template-columns:1fr}}
+</style>
+<script id="marmito-v10744-billing-keyboard">
+document.addEventListener('keydown',function(e){
+  if(!marmitoBillingVisible()||document.getElementById('drawer')?.classList.contains('open'))return;
+  if(e.key==='Escape'){e.preventDefault();closeMarmitoSubscription();return;}
+  if(e.key!=='Tab')return;
+  const root=document.getElementById('marmito-subscription-overlay');
+  const items=Array.from(root.querySelectorAll('button:not([disabled])')).filter(el=>!el.hidden&&el.getClientRects().length);
+  if(!items.length)return;
+  const first=items[0],last=items[items.length-1],focused=document.activeElement;
+  if(!root.contains(focused)){e.preventDefault();(e.shiftKey?last:first).focus();}
+  else if(e.shiftKey&&focused===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&focused===last){e.preventDefault();first.focus();}
+});
+window.addEventListener('pageshow',function(e){if(e.persisted&&marmitoBillingVisible())marmitoBillingRefresh();});
+</script>
 </body>
 </html>
