@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.38">
+<meta name="marmito-build" content="V107.39">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2688,8 +2688,8 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 <div style="height:1px;background:var(--border);margin:8px 0"></div>
 <div class="chips">
-<button class="chip active" data-group="time" onclick="selectChip(this)">Toute durée</button>
-<button class="chip" data-group="time" onclick="selectChip(this)">30 min max</button>
+<button class="chip active" data-group="time" data-time="all" data-i18n="chip-time-all" onclick="selectChip(this)">Toute durée</button>
+<button class="chip" data-group="time" data-time="30" data-i18n="chip-time-max" onclick="selectChip(this)">30 min max</button>
 </div>
 </div><div class="card" id="marmito-diet-card">
 <div class="card-label" id="marmito-diet-heading">Préférences alimentaires (optionnel)</div>
@@ -3912,6 +3912,11 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     document.body.style.overflow = '';
   }
 
+  function marmitoReferralDays(el,earned,pending){
+    el.dataset.earned=String(earned);el.dataset.pending=String(pending);
+    const en=currentLang==='en';
+    el.textContent=earned+' '+(en?(earned===1?'day':'days'):(earned===1?'jour':'jours'))+(pending?' ('+pending+(en?' pending extension':' en attente de prolongation')+')':'');
+  }
   async function loadReferralData() {
     if (!currentUser) return;
     if (!userReferralCode) await ensureReferralCode();
@@ -3939,7 +3944,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const earned = Number(summary.signup_days || 0) + Number(summary.paid_days || 0);
       const pending = Number(summary.pending_days || 0);
       const dEl = document.getElementById('ref-days-display');
-      if (dEl) dEl.textContent = earned + ' jours' + (pending ? ' (' + pending + ' en attente de prolongation)' : '');
+      if (dEl) marmitoReferralDays(dEl,earned,pending);
       // V107.6 : jours en attente (parrain payant) : demander la prolongation Stripe, une seule fois par ouverture.
       if (pending > 0 && !window.__marmitoRefApplyTried) {
         window.__marmitoRefApplyTried = true;
@@ -3952,7 +3957,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
             if (out && out.applied > 0) {
               const { data: again } = await sb.rpc('marmito_referral_reward_summary');
               const s2 = Array.isArray(again) ? again[0] : again;
-              if (s2 && dEl) { const p2 = Number(s2.pending_days || 0); dEl.textContent = (Number(s2.signup_days || 0) + Number(s2.paid_days || 0)) + ' jours' + (p2 ? ' (' + p2 + ' en attente de prolongation)' : ''); }
+              if (s2 && dEl) { const p2 = Number(s2.pending_days || 0); marmitoReferralDays(dEl,Number(s2.signup_days || 0)+Number(s2.paid_days || 0),p2); }
             }
           }
         } catch (e) { console.warn('[Marmito] prolongation parrainage non appliquée pour le moment', e); }
@@ -3960,7 +3965,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     } catch (e) {
       console.warn('[Marmito V68] Récompenses indisponibles : installer le SQL V68.', e);
       const dEl = document.getElementById('ref-days-display');
-      if (dEl) dEl.textContent = '— (configuration requise)';
+      if (dEl) {delete dEl.dataset.earned;delete dEl.dataset.pending;dEl.textContent=currentLang==='en'?'— (configuration required)':'— (configuration requise)';}
     }
 
     // V61 : compteur calculé côté serveur, sans accès direct aux profils des filleuls.
@@ -4168,7 +4173,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     }
     return prev[b.length];
   }
-  function marmitoSearchScore(title,query) {
+  function marmitoSearchScore(title,query,allowFuzzy=true) {
     const name=marmitoSearchNormalize(title), q=marmitoSearchNormalize(query);
     if(!q)return 0;
     if(name===q)return 1000;
@@ -4180,21 +4185,23 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     for(const term of terms){
       if(words.some(w=>w===term)){total+=100;continue;}
       if(words.some(w=>w.startsWith(term))){total+=80;continue;}
-      if(term.length>=4&&words.some(w=>marmitoSearchDistance(w,term,term.length>=5?2:1)<= (term.length>=5?2:1))){total+=50;continue;}
+      if(allowFuzzy&&term.length>=4&&words.some(w=>marmitoSearchDistance(w,term,term.length>=5?2:1)<= (term.length>=5?2:1))){total+=50;continue;}
       return 0;
     }
     return total;
   }
   function marmitoSearchResults(query,allowed,limit=8){
-    return allowed.map((r,i)=>({r,i,score:marmitoSearchScore(r.title,query)}))
-      .filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i)
-      .slice(0,limit).map(x=>x.r);
+    const score=(r,fuzzy)=>Math.max(marmitoSearchScore(r.title,query,fuzzy),marmitoSearchScore(r._marmitoDailyEN?.title||((typeof MARMITO_EN_CATALOG_V1!=='undefined'&&MARMITO_EN_CATALOG_V1[r.title]?.title)||''),query,fuzzy));
+    const collect=fuzzy=>allowed.map((r,i)=>({r,i,score:score(r,fuzzy)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i);
+    const direct=collect(false);
+    return (direct.length?direct:collect(true)).slice(0,limit).map(x=>x.r);
   }
   function onSearchInput(val) {
     const drop = document.getElementById('search-dropdown');
     if (!val.trim()) { closeSearch(); return; }
     if (!marmitoCatalogLoaded) { closeSearch(); return; }
-    const matches=marmitoSearchResults(val,recipes,8);
+    const allMatches=marmitoSearchResults(val,recipes,Infinity);
+    const matches=allMatches.slice(0,8);
     window.marmitoSearchMatches=matches;
     if (!matches.length) {
       drop.textContent=currentLang==='en'?'No matching recipe in your plan.':'Aucune recette correspondante dans votre forfait.';
@@ -4205,6 +4212,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
         ${escapeMarmitoHTML(r.title)}
         <div class="search-item-region">${escapeMarmitoHTML(r.region)} · ${escapeMarmitoHTML(r.type)} · ${escapeMarmitoHTML(r.time)}</div>
       </div>`).join('');
+    if(allMatches.length>matches.length){const hint=document.createElement('div');hint.className='search-item-region';hint.style.padding='10px';hint.textContent=currentLang==='en'?((allMatches.length-matches.length)+' more results; refine your search.'):(allMatches.length-matches.length)+' autres résultats ; précisez votre recherche.';drop.append(hint);}
     drop.classList.add('open');
   }
   function escapeMarmitoHTML(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -4618,7 +4626,7 @@ iInp.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeDrop();return;}
   if(e.key==="Enter"||e.key===","){
     e.preventDefault();
-    if(dropIdx>=0&&items[dropIdx]){addTag(items[dropIdx].textContent);iInp.value="";closeDrop();}
+    if(dropIdx>=0&&items[dropIdx]){addTag(items[dropIdx].textContent,items[dropIdx].dataset.fr);iInp.value="";closeDrop();}
     else if(iInp.value.trim()){addTag(iInp.value.trim().replace(/,$/,""));iInp.value="";closeDrop();}
     return;
   }
@@ -5241,6 +5249,7 @@ function marmitoV95NewPlanId(){
 function marmitoV95ValidPlanId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{6,80}$/.test(id)}
 async function marmitoV95Write(record){
  if(marmitoV95Busy)return false;
+ if(!record?.name?.trim()||!Array.isArray(record.meals)||!record.meals.some(m=>typeof m==='string'&&m.trim())){showToast(marmitoV91Text('Donnez un nom au planning et choisissez au moins un repas.','Enter a plan name and choose at least one meal.'),'error');return false;}
  // Un identifiant existant doit venir des plannings du compte connecté (jamais d'une saisie libre).
  if(!marmitoV95ValidPlanId(record&&record.id)||(!/^p-/.test(record.id)&&!marmitoV95State.plans.some(p=>p.id===record.id))){showToast(marmitoV95Error('Identifiant de planning invalide'));return false}
  marmitoV95Busy=true;
@@ -5318,7 +5327,7 @@ function marmitoV91Edit(id){
  if(!existing&&userPlan!=='chef'&&marmitoV91MonthCount(data)>=12){marmitoV91RenderPersonal();return}
  marmitoV91EditingId=existing?.id||null;
  const en=currentLang==='en',body=document.getElementById('plan-body');body.replaceChildren();marmitoV91RenderTabs();
- const form=document.createElement('form');form.className='v91-editor';
+ const form=document.createElement('form');form.className='v91-editor';form.noValidate=true;
  const title=document.createElement('h2');title.textContent=existing?(en?'Edit my plan':'Modifier mon planning'):(en?'New weekly plan':'Nouveau planning hebdomadaire');
  const label=document.createElement('label');label.textContent=en?'Plan name':'Nom du planning';
  const name=document.createElement('input');name.required=true;name.maxLength=80;name.value=existing?.name||(en?'My week':'Ma semaine');
@@ -5346,10 +5355,13 @@ function marmitoV91Edit(id){
  }
  const actions=document.createElement('div');actions.className='v91-editor-actions';
  const back=document.createElement('button');back.type='button';back.className='v91-secondary';back.textContent=en?'Cancel':'Annuler';back.onclick=marmitoV91RenderPersonal;
- const save=document.createElement('button');save.type='submit';save.className='v91-create';save.textContent=en?'Save my plan':'Enregistrer mon planning';actions.append(back,save);form.append(actions);
+ const save=document.createElement('button');save.type='submit';save.className='v91-create';save.textContent=en?'Save my plan':'Enregistrer mon planning';const validation=document.createElement('p');validation.className='v91-validation';validation.setAttribute('role','alert');form.append(validation);actions.append(back,save);form.append(actions);
  form.onsubmit=async e=>{
   e.preventDefault();if(marmitoV95Busy)return;
-  const record={id:existing?.id||marmitoV95NewPlanId(),name:name.value.trim().slice(0,80)||'Ma semaine',meals:selects.map(sel=>sel.dataset.value||'')};
+  const cleanName=name.value.trim();const meals=selects.map(sel=>sel.dataset.value||'');
+  if(!cleanName||cleanName.length>80){validation.textContent=en?'Enter a plan name (1–80 characters).':'Saisissez un nom de planning (1 à 80 caractères).';name.focus();return;}
+  if(!meals.some(m=>m.trim())){validation.textContent=en?'Choose at least one meal before saving.':'Choisissez au moins un repas avant d’enregistrer.';return;}
+  validation.textContent='';const record={id:existing?.id||marmitoV95NewPlanId(),name:cleanName,meals};
   save.disabled=true;
   const ok=await marmitoV95Write(record);
   if(ok){marmitoV91RenderPersonal();showToast(en?'Plan saved':'Planning enregistré')}
@@ -5723,7 +5735,7 @@ function renderShopping(){
   const head=document.createElement('div');head.className='v93-card-head';
   const info=document.createElement('div');info.className='v93-card-info';
   const index=document.createElement('span');index.className='v93-card-index';index.textContent=String(i+1).padStart(2,'0');
-  const title=document.createElement('h3');title.textContent=allowed?recipe.title:(currentLang==='en'?'Recipe unavailable on this plan':'Recette non disponible avec ce forfait');
+  const title=document.createElement('h3');title.textContent=allowed?(currentLang==='en'?(MARMITO_EN_CATALOG_V1[recipe.title]?.title||recipe.title):recipe.title):(currentLang==='en'?'Recipe unavailable on this plan':'Recette non disponible avec ce forfait');
   const count=document.createElement('p');count.textContent=allowed?recipe.ingredients.length+' '+(currentLang==='en'?'ingredients':'ingrédients'):(currentLang==='en'?'Remove this recipe to free a slot':'Retirez cette recette pour libérer une place');
   info.append(index,title,count);
   if(allowed){title.classList.add('v94-recipe-link');title.tabIndex=0;title.setAttribute('role','button');title.title=currentLang==='en'?'Open recipe':'Voir la recette';title.onclick=()=>marmitoV94Recipe(recipe.title,'shopping');title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}};}
@@ -5737,7 +5749,7 @@ function renderShopping(){
     const item=document.createElement('div');item.className='v93-card-ingredient';
     const cb=document.createElement('input');cb.type='checkbox';
     const qty=scaleQty(recipeIngredientQty(recipe,j),saved.portions);
-    const text=document.createElement('span');text.textContent=(qty?qty+' ':'')+name;
+    const text=document.createElement('span');text.textContent=(qty?qty+' ':'')+(currentLang==='en'?(MARMITO_EN_CATALOG_V1[recipe.title]?.ingredients?.[j]||name):name);
     const key='v93:'+saved.title+':'+j;
     cb.checked=!!state.checked[key];if(cb.checked)item.classList.add('checked');
     cb.addEventListener('change',()=>{const next=shoppingLoad();if(cb.checked)next.checked[key]=true;else delete next.checked[key];shoppingSave(next);item.classList.toggle('checked',cb.checked)});
@@ -5802,7 +5814,8 @@ const recipeMetaEN = {
     'Antilles': 'Caribbean',
     'Afrique': 'Sub-Saharan Africa',
     'Maghreb': 'Maghreb',
-    'Occidentale': 'Western'
+    'Occidentale': 'Western',
+    'Chinoise':'Chinese','Espagnole':'Spanish','Grecque':'Greek','Indienne':'Indian','Italienne':'Italian','Japonaise':'Japanese','Libanaise':'Lebanese','Mexicaine':'Mexican'
   },
   type: {
     'Plat principal': 'Main dish',
@@ -5837,6 +5850,7 @@ let currentLang = 'fr';
 const i18n = {
   fr: {
     'tagline-h1': 'Qu’est-ce qu’on cuisine ce soir ?',
+    'chip-time-all':'Toute durée', 'chip-time-max':'30 min max',
     'tagline-p': 'Choisis ta cuisine et prépare tes plats avec le chrono intégré.',
     'section-nav': 'Navigation',
     'nav-home': 'Accueil',
@@ -6093,6 +6107,7 @@ function t(key) {
 
 function applyLang() {
   const dict = i18n[currentLang];
+  if(currentLang==='en'){dict['chip-time-all']='Any duration';dict['chip-time-max']='30 min max';}
   if(dict && !dict['nav-share-app'])dict['nav-share-app']=currentLang==='en'?'Invite a friend':'Inviter un ami';
   marmitoDietRender();
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -6107,6 +6122,12 @@ function applyLang() {
   if(shoppingRecipeBtn) shoppingRecipeBtn.textContent = currentLang === 'en' ? 'Add to shopping list' : 'Ajouter aux courses';
   if(document.getElementById('shopping-drawer-link')) document.getElementById('shopping-drawer-link').textContent = currentLang === 'en' ? 'My shopping list' : 'Ma liste de courses';
   if(document.getElementById('shopping-overlay')?.classList.contains('open')) renderShopping();
+  const daysEl=document.getElementById('ref-days-display');
+  if(daysEl?.dataset.earned!==undefined)marmitoReferralDays(daysEl,Number(daysEl.dataset.earned),Number(daysEl.dataset.pending||0));
+  const profileBar=document.getElementById('p-plan-bar-label'),portal=document.querySelector('#p-actions .btn-manage-portal'),profileCount=document.getElementById('p-plan-count');
+  if(profileBar&&currentUser){profileBar.textContent=Math.min(100,Math.round(recipeCount/getPlanLimit()*100))+'% '+(currentLang==='en'?'used':'utilisé');}
+  if(portal)portal.textContent=currentLang==='en'?'⚙️ Manage subscription':'⚙️ Gérer mon abonnement';
+  if(profileCount&&currentUser)profileCount.textContent=recipeCount+' / '+getPlanLimit()+(currentLang==='en'?' recipes this month':' recettes ce mois');
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) langBtn.textContent = currentLang === 'fr' ? 'EN' : 'FR';
   document.documentElement.lang = currentLang;
@@ -6279,18 +6300,18 @@ const MARMITO_ALLERGENS=[['peanut','Arachides','Peanuts'],['nuts','Fruits à coq
 // These are indicative filters, not a guarantee of allergen absence.
 function marmitoDietNorm(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').toLowerCase().replace(/[’']/g,' ').replace(/[^a-z0-9]+/g,' ').trim();}
 const MARMITO_DIET_PATTERNS={
- meat:/\b(?:poulets?|dindes?|canards?|pintades?|boeufs?|veaux?|porcs?|lardons?|lards?|guanciale|pancetta|jambons?|bacons?|agneaux?|moutons?|chevres?|viandes?|merguez|saucisses?|chorizos?|charcuteries?|gelatines?|foies?|tripes?|bouillons? de (?:viande|poulet|boeuf)|bouillon de volaille)\b/,
- fish:/\b(?:poissons?|thons?|saumons?|sardines?|anchois|morues?|cabillauds?|maquereaux?|harengs?|tilapias?|dorades?|daurades?|bonites?|dashis?|crevettes?|lambis?|conques?|crabes?|homards?|langoustines?|moules?|huitres?|calamars?|seiches?|poulpes?|fruits? de mer|nuoc mam|sauce (?:de )?poisson|fumet de poisson|rascasses?|grondins?|filet de bar|bar entier|bars? frais)\b/,
- shellfish:/\b(?:crevettes?|lambis?|conques?|crabes?|homards?|langoustines?|langoustes?|moules?|huitres?|calamars?|seiches?|poulpes?|coquilles? saint jacques?|palourdes?|coques?|fruits? de mer|gambas?)\b/,
- dairy:/\b(?:laits?|beurres?|cremes?|fromages?|yaourts?|yogourts?|yoghourts?|parmesans?|pecorinos?|mozzarellas?|ricottas?|fetas?|cheddars?|gruyeres?|emmentals?|mascarpones?|paneers?|lbens?|babeurres?|lactoserums?|ghee|petits? suisses?|lactose)\b/,
- egg:/\b(?:oeufs?|jaunes? d oeufs?|blancs? d oeufs?|mayonnaises?|meringues?)\b/,
- gluten:/\b(?:ble|froment|frik|farines?|semoules?|couscous|boulgour|bulgur|orges?|seigles?|epeautres?|pates?|spaghettis?|macaronis?|lasagnes?|vermicelles?|nouilles?|pains?|chapatis?|naans?|pitas?|tortillas?|chapelures?|biscuits?|brioches?|croissants?|bricks?|feuilles? de brick|biere|bieres|seitan|malts?)\b/,
- alcohol:/\b(?:vins?|bieres?|rhums?|whiskys?|whiskeys?|vodkas?|gins?|liqueurs?|cognacs?|brandys?|portos?|cidres?|sakes?|mirins?|marsalas?|champagnes?|proseccos?|kirschs?|amarettos?|alcools?|pastis|vermouths?|bourbons?|grand marnier|cointreau|calvados)\b/,
- peanut:/\b(?:arachides?|cacahuetes?|beurre de cacahuete|beurre d arachide)\b/,
- nuts:/\b(?:amandes?|noisettes?|pistaches?|cajous?|pecans?|macadamias?|pignons?|pralines?|massepain|noix(?: de (?:cajou|pecan|macadamia|grenoble|brazil|bresil))?)\b/,
- soy:/\b(?:sojas?|soyas?|tofus?|tempehs?|misos?|edamames?|tamaris?)\b/,
- sesame:/\b(?:sesames?|tahinis?|tahins?|halvas?|zaatars?)\b/,
- honey:/\b(?:miels?)\b/
+ meat:/\b(?:poulets?|dindes?|canards?|pintades?|boeufs?|veaux?|porcs?|lardons?|lards?|guanciale|pancetta|jambons?|bacons?|agneaux?|moutons?|chevres?|viandes?|merguez|saucisses?|chorizos?|charcuteries?|gelatines?|foies?|tripes?|bouillons? de (?:viande|poulet|boeuf)|bouillon de volaille|chickens?|turkeys?|ducks?|beef|veal|pork|bacon|hams?|lamb|mutton|goat|meats?|sausages?|gelatin|gelatine|chicken stock|beef stock)\b/,
+ fish:/\b(?:poissons?|thons?|saumons?|sardines?|anchois|morues?|cabillauds?|maquereaux?|harengs?|tilapias?|dorades?|daurades?|bonites?|dashis?|crevettes?|lambis?|conques?|crabes?|homards?|langoustines?|moules?|huitres?|calamars?|seiches?|poulpes?|fruits? de mer|nuoc mam|sauce (?:de )?poisson|fumet de poisson|rascasses?|grondins?|filet de bar|bar entier|bars? frais|fish|tuna|salmon|sardines?|anchov(?:y|ies)|cod|haddock|mackerel|herring|tilapia|sea bream|bonito|fish sauce|fish stock|fish fumet)\b/,
+ shellfish:/\b(?:crevettes?|lambis?|conques?|crabes?|homards?|langoustines?|langoustes?|moules?|huitres?|calamars?|seiches?|poulpes?|coquilles? saint jacques?|palourdes?|coques?|fruits? de mer|gambas?|ecrevisses?|crustaces?|mollusques?|crayfish|crawfish|crawdads?|shrimps?|prawns?|crabs?|lobsters?|langoustines?|scampi|mussels?|oysters?|squids?|cuttlefish|octopuses?|scallops?|clams?|cockles?|conchs?|whelks?|periwinkles?|abalone|shellfish|seafood|krill|bulots?|bigorneaux?|ormeaux?|tourteaux?|araignees? de mer|pate de crevettes?)\b/,
+ dairy:/\b(?:laits?|beurres?|cremes?|fromages?|yaourts?|yogourts?|yoghourts?|parmesans?|pecorinos?|mozzarellas?|ricottas?|fetas?|cheddars?|gruyeres?|emmentals?|mascarpones?|paneers?|lbens?|babeurres?|lactoserums?|ghee|petits? suisses?|lactose|milk|butter|cream|cheese|yogurts?|yoghurts?|whey|casein|caseinate|caseine|caseinates?|lactalbumin|milk powder|buttermilk|sour cream|fromage frais|lait en poudre|lait concentre|lait evapore|cotija|queso fresco)\b/,
+ egg:/\b(?:oeufs?|jaunes? d oeufs?|blancs? d oeufs?|mayonnaises?|meringues?|eggs?|egg whites?|egg yolks?|albumen|albumine|mayonnaise|meringues?)\b/,
+ gluten:/\b(?:ble|froment|frik|farines?|semoules?|couscous|boulgour|bulgur|orges?|seigles?|epeautres?|pates?|spaghettis?|macaronis?|lasagnes?|vermicelles?|nouilles?|pains?|chapatis?|naans?|pitas?|tortillas?|chapelures?|biscuits?|brioches?|croissants?|bricks?|feuilles? de brick|biere|bieres|seitan|malts?|wheat|barley|rye|spelt|flours?|semolina|breadcrumbs?|bread|noodles?|pasta|biscuits?|malt|beer|brewers? yeast|triticale|sauce soja|soy sauce|seitan|sauce worcestershire)\b/,
+ alcohol:/\b(?:vins?|bieres?|rhums?|whiskys?|whiskeys?|vodkas?|gins?|liqueurs?|cognacs?|brandys?|portos?|cidres?|sakes?|mirins?|marsalas?|champagnes?|proseccos?|kirschs?|amarettos?|alcools?|pastis|vermouths?|bourbons?|grand marnier|cointreau|calvados|wines?|beers?|ales?|rum|whisk(?:y|ey)|vodka|gin|liqueurs?|cognac|brandy|port wine|cider|sake|mirin|champagne|sherry|vermouth|bourbon)\b/,
+ peanut:/\b(?:arachides?|cacahuetes?|beurre de cacahuete|beurre d arachide|peanuts?|groundnuts?|arachis|peanut oil|groundnut oil)\b/,
+ nuts:/\b(?:amandes?|noisettes?|pistaches?|cajous?|pecans?|macadamias?|pignons?|pralines?|massepain|noix(?: de (?:cajou|pecan|macadamia|grenoble|brazil|bresil))?|almonds?|hazelnuts?|pistachios?|cashews?|pecans?|walnuts?|macadamias?|brazil nuts?|pine nuts?|pralines?|marzipan|nuts?)\b/,
+ soy:/\b(?:sojas?|soyas?|tofus?|tempehs?|misos?|edamames?|tamaris?|soybeans?|soya beans?|soy|soya|edamame|tempeh|miso|tamari|shoyu|soy sauce|soya sauce|lecithine de soja|soy lecithin|doubanjiang|douchi|haricots? noirs? fermentes?)\b/,
+ sesame:/\b(?:sesames?|tahinis?|tahins?|halvas?|zaatars?|sesame|tahini|tahina|tahin|halva|zaatar|benne|sesame oil)\b/,
+ honey:/\b(?:miels?|honey)\b/
 };
 function marmitoDietIngredientFlags(value){
  const v=marmitoDietNorm(value), flags=new Set();
@@ -6300,13 +6321,17 @@ function marmitoDietIngredientFlags(value){
  const masked=v
   .replace(/\b(?:laits? (?:de |d )?(?:coco|soja|soya|riz|amande|avoine|noisette))\b/g,' ')
   .replace(/\bnoix de (?:coco|muscade)\b/g,' ')
+  .replace(/\b(?:coconut|rice|oat|soy|soya|almond|hazelnut) milk\b/g,' ')
+  .replace(/\b(?:coconut|nutmeg)\b/g,' ')
+  .replace(/\b(?:beurres? (?:de |d )?(?:arachides?|cacahuetes?|cajous?|amandes?|coco)|(?:peanut|almond|cashew|coconut) butter)\b/g,m=>m.replace(/\b(?:beurres?|butter)\b/g,' '))
+  .replace(/\b(?:creme (?:de |d )?(?:coco|soja|amande)|(?:coconut|soy|almond) cream)\b/g,m=>m.replace(/\b(?:creme|cream)\b/g,' '))
+  .replace(/\b(?:farines? (?:de |d )?(?:riz|mais|manioc|mil|sorgho|pois chiches?|coco|amandes?|chataignes?|sarrasin)|(?:rice|corn|maize|cassava|millet|sorghum|chickpea|coconut|almond|chestnut|buckwheat) flour)\b/g,m=>m.replace(/\b(?:farines?|flour)\b/g,' '))
   .replace(/\b(?:pour le moule|dans le moule|moule a|moule beurre|moule farine|moules a|moules beurres|moules farines)\b/g,' ');
  for(const [key,re] of Object.entries(MARMITO_DIET_PATTERNS))if(re.test(masked))flags.add(key);
  // Plant milks may still contain soy or tree nuts, despite not being dairy.
- if(/\blaits? (?:de |d )?(?:soja|soya)\b/.test(v))flags.add('soy');
- if(/\blaits? (?:de |d )?(?:amande|noisette)\b/.test(v))flags.add('nuts');
+ if(/\b(?:laits? (?:de |d )?(?:soja|soya)|(?:soy|soya) milk)\b/.test(v))flags.add('soy');
+ if(/\b(?:laits? (?:de |d )?(?:amande|noisette)|(?:almond|hazelnut) milk)\b/.test(v))flags.add('nuts');
  // Known gluten-free flours and millet semolina are not wheat flour.
- if(/\bfarine (?:de |d )?(?:riz|mais|manioc|mil|sorgho|pois chiche|coco|amande|chataigne|sarrasin)\b/.test(v)&&! /\b(?:ble|froment|gluten|epeautre|orge|seigle|autre farine)\b/.test(v))flags.delete('gluten');
  if(/\b(?:couscous|semoule) de mil\b/.test(v)&&! /\b(?:ble|froment|orge|seigle|epeautre)\b/.test(v))flags.delete('gluten');
  if(/\b(?:sans gluten|gluten free)\b/.test(v)&&! /\b(?:ble|froment|epeautre|orge|seigle)\b/.test(v))flags.delete('gluten');
  if(/\b(?:sauce soja|sauce soya|shoyu)\b/.test(v)&&! /\bsans gluten\b/.test(v)){flags.add('soy');flags.add('gluten');}
@@ -6315,20 +6340,28 @@ function marmitoDietIngredientFlags(value){
 }
 function marmitoDietRecipeFlags(recipe){
  const flags=new Set();
- (recipe.ingredients||[]).forEach(ing=>marmitoDietIngredientFlags(ing).forEach(x=>flags.add(x)));
+ const enEntry=recipe._marmitoDailyEN||(typeof MARMITO_EN_CATALOG_V1!=='undefined'?MARMITO_EN_CATALOG_V1[recipe.title]:null);
+ const ingredients=[...(recipe.ingredients||[]),...(enEntry?.ingredients||[])];
+ ingredients.forEach(ing=>marmitoDietIngredientFlags(ing).forEach(x=>flags.add(x)));
+ [recipe.title,enEntry?.title].forEach(value=>{if(value)marmitoDietIngredientFlags(value).forEach(x=>{if(['shellfish','peanut','nuts','soy','sesame'].includes(x))flags.add(x);});});
  // Steps may mention missing ingredients. Classify each step without removing flags
  // already found in ingredients or in other steps.
- (recipe.steps||[]).forEach(step=>{
+ [...(recipe.steps||[]),...(Array.isArray(enEntry?.steps)?enEntry.steps:[])].forEach(step=>{
   const v=marmitoDietNorm(typeof step==='string'?step:step.text);
   const masked=v
    .replace(/\blaits? (?:de |d )?(?:coco|soja|soya|riz|amande|avoine|noisette)\b/g,' ')
    .replace(/\bnoix de (?:coco|muscade)\b/g,' ')
+  .replace(/\b(?:coconut|rice|oat|soy|soya|almond|hazelnut) milk\b/g,' ')
+  .replace(/\b(?:coconut|nutmeg)\b/g,' ')
+  .replace(/\b(?:beurres? (?:de |d )?(?:arachides?|cacahuetes?|cajous?|amandes?|coco)|(?:peanut|almond|cashew|coconut) butter)\b/g,m=>m.replace(/\b(?:beurres?|butter)\b/g,' '))
+  .replace(/\b(?:creme (?:de |d )?(?:coco|soja|amande)|(?:coconut|soy|almond) cream)\b/g,m=>m.replace(/\b(?:creme|cream)\b/g,' '))
+  .replace(/\b(?:farines? (?:de |d )?(?:riz|mais|manioc|mil|sorgho|pois chiches?|coco|amandes?|chataignes?|sarrasin)|(?:rice|corn|maize|cassava|millet|sorghum|chickpea|coconut|almond|chestnut|buckwheat) flour)\b/g,m=>m.replace(/\b(?:farines?|flour)\b/g,' '))
    .replace(/\bmoules?\b/g,match=>/\b(?:cuire les moules|ajoute les moules|moules doivent etre ouvertes|moules fraiches|moules nettoyees)\b/.test(v)?match:'');
   for(const [key,re] of Object.entries(MARMITO_DIET_PATTERNS)){
    if(re.test(masked))flags.add(key);
   }
-  if(/\blaits? (?:de |d )?(?:soja|soya)\b/.test(v))flags.add('soy');
-  if(/\blaits? (?:de |d )?(?:amande|noisette)\b/.test(v))flags.add('nuts');
+  if(/\b(?:laits? (?:de |d )?(?:soja|soya)|(?:soy|soya) milk)\b/.test(v))flags.add('soy');
+  if(/\b(?:laits? (?:de |d )?(?:amande|noisette)|(?:almond|hazelnut) milk)\b/.test(v))flags.add('nuts');
   if(/\brouille\b/.test(v))flags.add('egg');
   if(/\bzaatar\b/.test(v))flags.add('sesame');
  });
@@ -6348,64 +6381,75 @@ function marmitoDietMatches(recipe){
 }
 function marmitoDietSave(){marmitoScopedSet(MARMITO_DIET_KEY,JSON.stringify(marmitoDietState));}
 function marmitoDietToggle(k,allergen){const list=allergen?marmitoDietState.allergens:marmitoDietState.filters;const i=list.indexOf(k);if(i>=0)list.splice(i,1);else list.push(k);marmitoDietSave();marmitoDietRender();if(cur&&document.getElementById('result-card')?.classList.contains('visible'))renderRecipeIngredients(cur,currentLang==='en'&&cur._ingEN?cur._ingEN:cur.ingredients);}
-function marmitoDietReset(){marmitoDietState={filters:[],allergens:[]};marmitoDietSave();marmitoDietRender();if(cur&&document.getElementById('result-card')?.classList.contains('visible'))renderRecipeIngredients(cur,currentLang==='en'&&cur._ingEN?cur._ingEN:cur.ingredients);}
+function marmitoDietReset(){
+ const select=document.getElementById('cuisine-select');
+ if(select){select.value='Toutes';selectCuisineDropdown('Toutes');}
+ const type=document.querySelector('.chip[data-group="type"][data-type="Tout"]');if(type)selectChip(type);
+ const time=document.querySelector('.chip[data-group="time"][data-time="all"]');if(time)selectChip(time);
+ document.querySelectorAll('.ingredient-tag').forEach(el=>el.remove());
+ if(iInp)iInp.value='';closeDrop();
+ marmitoDietState={filters:[],allergens:[]};marmitoDietSave();marmitoDietRender();if(cur&&document.getElementById('result-card')?.classList.contains('visible'))renderRecipeIngredients(cur,currentLang==='en'&&cur._ingEN?cur._ingEN:cur.ingredients);}
 function marmitoDietRender(){
  const en=currentLang==='en',host=document.getElementById('marmito-diet-options');if(!host)return;
  document.getElementById('marmito-diet-heading').textContent=en?'Dietary preferences (optional)':'Préférences alimentaires (optionnel)';
- document.getElementById('marmito-diet-reset').textContent=en?'Reset':'Réinitialiser';
- document.getElementById('marmito-diet-note').textContent=en?'Indicative filters only: always check labels, ingredients and allergen traces.':'Filtres indicatifs : vérifiez toujours les étiquettes, ingrédients et traces d’allergènes.';
- document.getElementById('marmito-diet-note').textContent += en?' Daily recipe and 7-day plan do not apply these preferences.':' Le plat du jour et le plan 7 jours ne tiennent pas compte de ces préférences.';
+ document.getElementById('marmito-diet-reset').textContent=en?'Reset all filters':'Réinitialiser tous les filtres';
+ document.getElementById('marmito-diet-note').textContent=en?'These filters are indicative, not an allergy-safety guarantee. Check every ingredient and label, including may-contain warnings, and prevent cross-contact.':'Ces filtres sont indicatifs et ne garantissent pas l’absence d’allergènes. Vérifiez chaque ingrédient, les étiquettes et les traces possibles ; évitez la contamination croisée.';
+ document.getElementById('marmito-diet-note').textContent += en?' Preferences apply to generated recipes only, not direct search, the daily recipe or meal plans.':'Ces préférences s’appliquent aux recettes générées, pas à la recherche directe, à la recette du jour ni aux plannings.';
  const make=(item,allergen)=>{const b=document.createElement('button');b.type='button';b.textContent=en?item[2]:item[1];const active=(allergen?marmitoDietState.allergens:marmitoDietState.filters).includes(item[0]);b.setAttribute('aria-pressed',String(active));b.style.cssText='padding:8px 11px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid var(--border);background:'+(active?'var(--accent)':'var(--bg)')+';color:'+(active?'white':'var(--fg)');b.onclick=()=>marmitoDietToggle(item[0],allergen);return b;};
  host.replaceChildren(...MARMITO_DIET_OPTIONS.map(x=>make(x,false)));
  const a=document.getElementById('marmito-diet-allergens');a.style.display='block';a.replaceChildren();const h=document.createElement('div');h.textContent=en?'Exclude allergens (select any)':'Exclure des allergènes (au choix)';h.style.cssText='font-size:12px;margin:6px 0';a.appendChild(h);const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px';MARMITO_ALLERGENS.forEach(x=>wrap.appendChild(make(x,true)));a.appendChild(wrap);
 }
-function marmitoDietEmpty(){showToast(currentLang==='en'?'No recipe matches these dietary preferences. Adjust or reset them.':'Aucune recette ne correspond à ces préférences. Modifiez ou réinitialisez les filtres.','error');}
-
-// Generate
+function marmitoDietEmpty(){showToast(currentLang==='en'?'No recipe in your plan matches all your filters. Change or reset them.':'Aucune recette de votre forfait ne correspond à tous vos filtres. Modifiez-les ou réinitialisez-les.','error');}
+// Stable filter values are independent of the displayed language. Ingredient matching is token-based.
+function marmitoFilterIngredientMatch(ingredient,wanted){
+ const a=marmitoDietNorm(canonicalIngredient(ingredient)), b=marmitoDietNorm(canonicalIngredient(wanted));
+ return !!a&&!!b&&(a===b||(' '+a+' ').includes(' '+b+' ')||(' '+b+' ').includes(' '+a+' ')||(' '+a+' ').includes(' '+b+'s ')||(' '+b+' ').includes(' '+a+'s '));
+}
+function marmitoFilterPool(catalog,cuisine,type,time,userIngs){
+ return catalog.filter(r=>(cuisine==='Toutes'||r.region===cuisine)&&(type==='Tout'||r.type===type)&&
+  (time!=='30'||marmitoMaxDurationMinutes(r.time)<=30)&&
+  (!marmitoDietActive()||marmitoDietMatches(r))&&
+  userIngs.every(u=>[...(r.ingredients||[]),...(typeof MARMITO_EN_CATALOG_V1!=='undefined'?(MARMITO_EN_CATALOG_V1[r.title]?.ingredients||[]):[])].some(i=>marmitoFilterIngredientMatch(i,u))));
+}
+function marmitoMaxDurationMinutes(value){
+ // Use the upper end of a range; include explicit additional resting time.
+ if(!marmitoDietNorm(value))return Infinity;
+ const parts=String(value).split('+');let total=0;
+ for(const part of parts){
+  const x=marmitoDietNorm(part).replace(/\bminutes?\b/g,'min').replace(/\bheures?\b/g,'h');
+  const hour=[...x.matchAll(/(\d+)\s*h(?:\s*(\d+)(?!\d))?/g)];
+  const min=[...x.matchAll(/(\d+)\s*min/g)];
+  if(!hour.length&&!min.length)return Infinity;
+  if(hour.length){const h=hour[hour.length-1];total+=Number(h[1])*60+Math.max(Number(h[2]||0),min.length?Number(min[min.length-1][1]):0);}
+  else total+=Number(min[min.length-1][1]);
+ }
+ return total;
+}
 function generateWithFilters(){
-  // Respecte les filtres région + type actifs
-  const ty=document.querySelector(".chip[data-group=\"type\"].active");
-  const cuisine=document.getElementById("cuisine-select").value || "Toutes";
-  const type=ty?ty.dataset.type:"Plat principal";
-  const userIngs=[...document.querySelectorAll(".ingredient-tag")].map(t=>canonicalIngredient((t.dataset.fr||t.childNodes[0].textContent).trim()).toLowerCase());
-  if(cuisine==="Toutes" && type==="Tout" && userIngs.length===0 && !marmitoDietActive()){
-    // Aucun filtre actif, on informe l'utilisateur
-    const btn=document.getElementById("filter-btn");
-    const orig=btn.innerHTML;
-    btn.innerHTML="⚠️ Choisis un filtre d'abord";
-    setTimeout(()=>{btn.innerHTML=orig;},2000);
-    return;
-  }
-  // Réutilise la logique de generateRecipe avec filtres
-  const btn=document.getElementById("filter-btn");
-  btn.disabled=true;btn.innerHTML="<span class=\"loading-dots\"><span></span><span></span><span></span></span>";
-  document.getElementById("result-card").classList.remove("visible");
-  setTimeout(async ()=>{
-    Object.values(timers).forEach(t=>{if(t.iv)clearInterval(t.iv);});timers={};
-    const tm=document.querySelector(".chip[data-group='time'].active");
-    const timeFilter=tm?tm.textContent.trim():"Toute durée";
-    let pool=recipes;
-    if(cuisine!=="Toutes")pool=pool.filter(r=>r.region===cuisine);
-    if(type!=="Tout")pool=pool.filter(r=>r.type===type);
-    if(timeFilter==="30 min max"){pool=pool.filter(r=>parseDurationMin(r.time)<=30);if(!pool.length&&!marmitoDietActive())pool=recipes.filter(r=>parseDurationMin(r.time)<=30);}
-    if(marmitoDietActive())pool=pool.filter(marmitoDietMatches);
-    if(!pool.length&&!marmitoDietActive())pool=recipes;
-    if(!pool.length){marmitoDietEmpty();btn.disabled=false;btn.innerHTML=currentLang==='en'?'&#127859; By my filters':'&#127859; Selon mes filtres';return;}
-    const filterKey='F|'+(cuisine||'Toutes')+'|'+(type||'Tout')+'|'+timeFilter+'|'+JSON.stringify(marmitoDietState);
-    let chosen;
-    if(userIngs.length){
-      const sc=pool.map(r=>({r,s:r.ingredients.filter(i=>userIngs.some(u=>canonicalIngredient(i).toLowerCase().includes(u)||u.includes(canonicalIngredient(i).toLowerCase()))).length}));
-      sc.sort((a,b)=>b.s-a.s);
-      const best=sc.filter(x=>x.s===sc[0].s);
-      chosen=pickNoRepeat(best.map(x=>x.r),'F|ing|'+filterKey+'|'+userIngs.join(','));
-    } else {
-      chosen=pickNoRepeat(pool,filterKey);
-    }
-    if (!(await marmitoConsumeRecipeQuota())) { btn.disabled=false;btn.innerHTML=currentLang==='en'?'&#127859; By my filters':'&#127859; Selon mes filtres'; return; }
-    window.marmitoV114RecipeMode="filtered";
-    show(chosen);
-    btn.disabled=false;btn.innerHTML=currentLang==='en'?'&#127859; By my filters':'&#127859; Selon mes filtres';
-  },800);
+ const cuisine=document.getElementById('cuisine-select').value||'Toutes';
+ const type=document.querySelector('.chip[data-group="type"].active')?.dataset.type||'Tout';
+ const time=document.querySelector('.chip[data-group="time"].active')?.dataset.time||'all';
+ const userIngs=[...document.querySelectorAll('.ingredient-tag')].map(t=>(t.dataset.fr||t.childNodes[0].textContent).trim()).filter(Boolean);
+ const btn=document.getElementById('filter-btn');if(btn.disabled)return;
+ if(cuisine==='Toutes'&&type==='Tout'&&time==='all'&&!userIngs.length&&!marmitoDietActive()){
+  showToast(currentLang==='en'?'Choose at least one filter first.':'Choisissez au moins un filtre.','error');return;
+ }
+ if(!marmitoCatalogLoaded){showToast(currentLang==='en'?'Recipe catalogue not ready. Try again.':'Catalogue en chargement. Réessayez.','error');return;}
+ const pool=marmitoFilterPool(recipes,cuisine,type,time,userIngs);
+ if(!pool.length){marmitoDietEmpty();return;}
+ const owner=currentUser?.id,plan=userPlan;
+ const filterKey='F|'+cuisine+'|'+type+'|'+time+'|'+JSON.stringify(marmitoDietState)+'|'+userIngs.join(',');
+ btn.disabled=true;btn.innerHTML='<span class="loading-dots"><span></span><span></span><span></span></span>';
+ setTimeout(async ()=>{
+  try{
+   if(!owner||currentUser?.id!==owner||userPlan!==plan)return;
+   const chosen=pickNoRepeat(pool,filterKey);
+   if(!chosen||!(await marmitoConsumeRecipeQuota())||currentUser?.id!==owner||userPlan!==plan)return;
+   Object.values(timers).forEach(t=>{if(t.iv)clearInterval(t.iv);});timers={};closeCookMode();
+   window.marmitoV114RecipeMode='filtered';show(chosen);
+  }catch(e){showToast(currentLang==='en'?'Unable to find a recipe. Try again.':'Impossible de trouver une recette. Réessayez.','error');}
+  finally{btn.disabled=false;btn.textContent=currentLang==='en'?'🍳 By my filters':'🍳 Selon mes filtres';}
+ },800);
 }
 
 // Shuffle sans répétition, clé par filtre actif
@@ -9377,7 +9421,7 @@ function marmitoV64Menu(){
 <div class="marmito-pantry-shell">
 <div class="marmito-pantry-head"><div class="marmito-v105-nav"><button aria-label="Menu" class="marmito-pantry-close v115-menu" aria-label="Ouvrir le menu" title="Menu" onclick="marmitoV45Menu(event)" type="button"><span></span><span></span><span></span></button><button class="marmito-pantry-close" onclick="marmitoV105PantryBack()" type="button">← <span id="marmito-pantry-back-label">Retour</span></button></div><h2 id="marmito-pantry-title">Mon garde-manger</h2><button class="marmito-pantry-close" onclick="marmitoClosePantry()" type="button">Fermer</button></div>
 <p class="marmito-pantry-lead" id="marmito-pantry-lead">Enregistrez vos ingrédients disponibles à la maison. Ils restent privés et sont synchronisés avec votre compte.</p>
-<form class="marmito-pantry-form" id="marmito-pantry-form">
+<form class="marmito-pantry-form" id="marmito-pantry-form" novalidate>
 <label><span id="marmito-pantry-name-label">Ingrédient</span><input id="marmito-pantry-name" maxlength="100" placeholder="Ex. riz" required="" type="text"/></label>
 <label><span id="marmito-pantry-quantity-label">Quantité</span><input id="marmito-pantry-quantity" max="999999" min="0.01" required="" step="any" type="number" value="1"/></label>
 <label><span id="marmito-pantry-unit-label">Unité</span><select id="marmito-pantry-unit"><option value="piece">pièce(s)</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="l">L</option><option value="cup">tasse(s)</option><option value="tbsp">c. à soupe</option><option value="tsp">c. à café</option></select></label>
@@ -9445,7 +9489,7 @@ $('marmito-pantry-form').addEventListener('submit',async event=>{
  if(busy||!currentUser){status(t('Connectez-vous pour enregistrer un ingrédient.','Sign in to save an ingredient.'),true);return}
  const name=$('marmito-pantry-name').value.trim().replace(/\s+/g,' ');
  const quantity=Number($('marmito-pantry-quantity').value),unit=$('marmito-pantry-unit').value;
- if(!name||name.length>100||!Number.isFinite(quantity)||quantity<=0||quantity>999999||!allowedUnits.has(unit)){status(t('Vérifiez le nom et la quantité.','Check the ingredient name and quantity.'),true);return}
+ if(!name||name.length>100||!Number.isFinite(quantity)||quantity<0.01||quantity>999999||!allowedUnits.has(unit)){status(t('Saisissez un nom et une quantité entre 0,01 et 999 999.','Enter a name and a quantity between 0.01 and 999,999.'),true);return}
  busy=true;$('marmito-pantry-save').disabled=true;status(t('Enregistrement…','Saving…'));
  try{
   const {error}=await sb.from('marmito_pantry').upsert({user_id:currentUser.id,ingredient_name:name,quantity,unit},{onConflict:'user_id,ingredient_name'});
@@ -9913,7 +9957,7 @@ translateNodes();
 <section aria-hidden="true" aria-labelledby="mb-title" aria-modal="true" id="marmito-batch" role="dialog">
 <div class="mb-shell"><header class="mb-head"><div class="mb-nav"><button class="mb-btn v115-menu" id="mb-menu" type="button" aria-label="Ouvrir le menu" title="Menu"><span></span><span></span><span></span></button><button class="mb-btn" id="mb-back" type="button">Retour</button></div><h2 id="mb-title">Batch Cooking</h2><div class="mb-actions"><button class="mb-btn" id="mb-close" type="button">Fermer</button></div></header>
 <p class="mb-intro" id="mb-intro"></p><div aria-live="polite" id="mb-status" role="status"></div>
-<div id="mb-picker"><div class="mb-personal-tools"><label for="mb-personal-select" id="mb-personal-label">Mes plannings personnels</label><select class="mb-search" id="mb-personal-select"><option value="">Choisir un planning enregistré</option></select><button class="mb-btn" id="mb-personal-import" type="button">Importer ce planning</button></div><div class="mb-tools"><input aria-label="Rechercher une recette" class="mb-search" id="mb-search" placeholder="Rechercher une recette" type="search"/><button class="mb-btn" id="mb-week" type="button">Importer mon plan de 7 jours</button><button class="mb-btn" id="mb-view-week" type="button">Voir mon plan</button></div><div class="mb-stats" id="mb-count"></div><div class="mb-grid" id="mb-recipes"></div><div class="mb-tools"><button class="mb-btn mb-primary" id="mb-generate" type="button">Organiser ma séance</button></div></div>
+<div id="mb-picker"><div class="mb-personal-tools"><label for="mb-personal-select" id="mb-personal-label">Mes plannings personnels</label><select class="mb-search" id="mb-personal-select"><option value="">Choisir un planning enregistré</option></select><button class="mb-btn" id="mb-personal-import" type="button">Importer ce planning</button></div><div class="mb-tools"><input aria-label="Rechercher une recette" class="mb-search" id="mb-search" placeholder="Rechercher une recette" type="search"/><button class="mb-btn" id="mb-week" type="button">Importer mon plan de 7 jours</button><button class="mb-btn" id="mb-view-week" type="button">Voir mon plan</button></div><div class="mb-stats" id="mb-count"></div><div class="mb-stats" id="mb-quota" aria-live="polite"></div><div class="mb-grid" id="mb-recipes"></div><div class="mb-tools"><button class="mb-btn mb-primary" id="mb-generate" type="button">Organiser ma séance</button><div id="mb-action-status" role="status" aria-live="polite"></div></div></div>
 <div class="mb-hidden" id="mb-session"><div class="mb-tools"><button class="mb-btn" id="mb-edit" type="button">Modifier les recettes</button><button class="mb-btn" id="mb-shopping" type="button">Ajouter à ma liste de courses</button></div><div id="mb-session-body"></div></div>
 <div aria-label="Minuteurs" class="mb-timerbar" hidden="" id="mb-timerbar" role="region"></div>
 </div></section>
@@ -9927,20 +9971,43 @@ const allowed=()=>typeof marmitoV92AllowedRecipes==='function'?marmitoV92Allowed
 const key=r=>r.title;
 function translated(r){return en()&&typeof MARMITO_EN_CATALOG_V1!=='undefined'&&MARMITO_EN_CATALOG_V1[r.title]?.title||r.title}
 function text(el,value){el.textContent=value}
-function message(value){text($('mb-status'),value)}
-function sync(){text($('mb-personal-select').options[0]||document.createElement('option'),t('Choisir un planning enregistré','Choose a saved plan'));text($('mb-back'),t('Retour','Back'));text($('mb-personal-label'),t('Mes plannings personnels','My personal plans'));text($('mb-personal-import'),t('Importer ce planning','Import this plan'));text($('mb-menu'),'Menu');text($('mb-close'),t('Fermer','Close'));text($('mb-week'),t('Importer mon plan de 7 jours','Import my 7-day meal plan'));text($('mb-view-week'),t('Voir mon plan','View my plan'));text($('mb-generate'),t('Organiser ma séance','Organize my session'));text($('mb-edit'),t('Modifier les recettes','Edit recipes'));text($('mb-shopping'),t('Ajouter à ma liste de courses','Add to my shopping list'));text($('mb-intro'),t('Sélectionnez les recettes que vous souhaitez préparer ensemble. Les séances sont temporaires : elles ne sont pas sauvegardées.','Select recipes to prepare together. Sessions are temporary: they are not saved.'));$('mb-search').placeholder=t('Rechercher une recette','Search recipes');$('mb-search').setAttribute('aria-label',$('mb-search').placeholder);}
+function message(value){
+ text($('mb-status'),stage==='picker'?'':value);
+ text($('mb-action-status'),stage==='picker'?value:'');
+}
+let mbUsage=null,mbUsageOwner=null,mbUsageMonth=null,mbUsageRequest=0;
+function mbQuotaMonth(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit'}).formatToParts(new Date());return p.find(x=>x.type==='year').value+'-'+p.find(x=>x.type==='month').value+'-01';}
+function mbPaintQuota(){
+ const el=$('mb-quota');if(!el)return;
+ if(userPlan==='chef'){el.textContent=t('Séances mensuelles illimitées','Unlimited monthly sessions');return;}
+ const valid=mbUsageOwner===currentUser?.id&&mbUsageMonth===mbQuotaMonth()&&Number.isInteger(mbUsage);
+ el.textContent=valid?t(mbUsage+' / 12 séances utilisées ce mois-ci',mbUsage+' / 12 sessions used this month'):t('12 séances par mois · compteur indisponible','12 sessions per month · usage unavailable');
+}
+function mbRememberUsage(data){if(Number.isInteger(data?.used)&&data.used>=0){mbUsage=data.used;mbUsageOwner=currentUser?.id;mbUsageMonth=mbQuotaMonth();}mbPaintQuota();}
+async function mbRefreshQuota(){
+ const request=++mbUsageRequest,uid=currentUser?.id,month=mbQuotaMonth();
+ mbPaintQuota();if(!uid||userPlan!=='saveur')return;
+ try{
+  // Read-only RPC returns the authenticated user's count (including a verified zero).
+  const {data,error}=await sb.rpc('marmito_get_batch_usage_v10739');
+  if(request!==mbUsageRequest||currentUser?.id!==uid||month!==mbQuotaMonth())return;
+  if(!error&&Number.isInteger(data)&&data>=0)mbRememberUsage({used:data});
+  // Older servers may not yet have the new RPC; the next claim's returned usage still works.
+ }catch(_){}
+}
+function sync(){text($('mb-personal-select').options[0]||document.createElement('option'),t('Choisir un planning enregistré','Choose a saved plan'));text($('mb-back'),t('Retour','Back'));text($('mb-personal-label'),t('Mes plannings personnels','My personal plans'));text($('mb-personal-import'),t('Importer ce planning','Import this plan'));$('mb-menu').setAttribute('aria-label',t('Ouvrir le menu','Open menu'));text($('mb-close'),t('Fermer','Close'));text($('mb-week'),t('Importer mon plan de 7 jours','Import my 7-day meal plan'));text($('mb-view-week'),t('Voir mon plan','View my plan'));text($('mb-generate'),t('Organiser ma séance','Organize my session'));text($('mb-edit'),t('Modifier les recettes','Edit recipes'));text($('mb-shopping'),t('Ajouter à ma liste de courses','Add to my shopping list'));text($('mb-intro'),t('Sélectionnez les recettes que vous souhaitez préparer ensemble. Les séances sont temporaires : elles ne sont pas sauvegardées.','Select recipes to prepare together. Sessions are temporary: they are not saved.'));$('mb-search').placeholder=t('Rechercher une recette','Search recipes');$('mb-search').setAttribute('aria-label',$('mb-search').placeholder);}
 function renderPicker(){sync();const list=allowed(),valid=new Set(list.map(key));selected=new Set([...selected].filter(k=>valid.has(k)));const max=limit();text($('mb-count'),selected.size+' / '+(Number.isFinite(max)?max:t('Illimité','Unlimited'))+' '+t('recettes sélectionnées','recipes selected'));const q=$('mb-search').value.trim().toLocaleLowerCase();const host=$('mb-recipes');host.replaceChildren();const filtered=list.filter(r=>!q||translated(r).toLocaleLowerCase().includes(q)||r.title.toLocaleLowerCase().includes(q));
 // Always show selected recipes first, then a short selection of matches.
 const chosenRecipes=list.filter(r=>selected.has(key(r)));
-const visible=[...chosenRecipes,...filtered.filter(r=>!selected.has(key(r)))].slice(0,Math.max(VISIBLE_RECIPE_LIMIT,chosenRecipes.length));
-visible.forEach(r=>{const label=document.createElement('label');label.className='mb-recipe';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(key(r));input.disabled=!input.checked&&selected.size>=max;input.addEventListener('change',()=>{if(input.checked&&selected.size>=max){input.checked=false;return}input.checked?selected.add(key(r)):selected.delete(key(r));renderPicker()});const info=document.createElement('span');const name=document.createElement('strong');name.textContent=translated(r);const meta=document.createElement('small');meta.textContent=[r.region,r.time].filter(Boolean).join(' · ');info.append(name,meta);label.append(input,marmitoV129PhotoNode(r),info);host.append(label)});
+const visible=[...filtered.filter(r=>!selected.has(key(r))).slice(0,VISIBLE_RECIPE_LIMIT),...chosenRecipes];
+visible.forEach(r=>{const label=document.createElement('label');label.className='mb-recipe';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(key(r));input.disabled=!input.checked&&selected.size>=max;input.addEventListener('change',()=>{if(input.checked&&selected.size>=max){input.checked=false;return}input.checked?selected.add(key(r)):selected.delete(key(r));message('');renderPicker()});const info=document.createElement('span');const name=document.createElement('strong');name.textContent=translated(r);const meta=document.createElement('small');meta.textContent=[r.region,r.time].filter(Boolean).join(' · ');info.append(name,meta);label.append(input,marmitoV129PhotoNode(r),info);host.append(label)});
 const remaining=filtered.filter(r=>!selected.has(key(r))).length-visible.filter(r=>!selected.has(key(r))).length;
 const hint=document.createElement('p');hint.className='mb-note';hint.setAttribute('aria-live','polite');
 if(!q){hint.textContent=t('Affichage limité à '+VISIBLE_RECIPE_LIMIT+' recettes. Utilisez la recherche ci-dessus pour trouver une autre recette. Les recettes déjà sélectionnées restent visibles.','Showing up to '+VISIBLE_RECIPE_LIMIT+' recipes. Use the search above to find another recipe. Selected recipes stay visible.');}
 else if(!filtered.length){hint.textContent=t('Aucune recette trouvée. Essayez un autre nom.','No recipes found. Try another name.');}
 else if(remaining>0){hint.textContent=t(remaining+' autres résultats. Précisez votre recherche pour les afficher.',remaining+' more results. Refine your search to see them.');}
 else{hint.textContent=filtered.length+' '+t('résultat(s)','result(s)');}
-host.append(hint);$('mb-generate').disabled=!selected.size;}
+host.append(hint);$('mb-generate').disabled=mbGenerating;mbPaintQuota();}
 function close(){const overlay=$('marmito-batch');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});}
 function back(){if(stage==='session'){stage='picker';$('mb-picker').classList.remove('mb-hidden');$('mb-session').classList.add('mb-hidden');renderPicker()}else close()}
 function open(){if(typeof currentUser==='undefined'||!currentUser){if(typeof showToast==='function')showToast(t('Connectez-vous pour utiliser le Batch Cooking.','Sign in to use Batch Cooking.'));return}if(userPlan!=='saveur'&&userPlan!=='chef'){if(typeof showToast==='function')showToast(t('Batch Cooking est réservé aux abonnés Saveur et Chef.','Batch Cooking is available to Saveur and Chef subscribers.'));return}if(typeof closeDrawer==='function')closeDrawer();
@@ -9965,7 +10032,7 @@ if(weeklyOverlay&&weeklyOverlay.classList.contains('open')){
   else weeklyOverlay.classList.remove('open');
 }
 if(mbOwner&&mbOwner!==currentUser.id)mbResetAll();
-lastFocus=document.activeElement;stage='picker';$('mb-picker').classList.remove('mb-hidden');$('mb-session').classList.add('mb-hidden');$('marmito-batch').classList.add('open');$('marmito-batch').setAttribute('aria-hidden','false');message('');renderPicker();refreshPersonalPlans();$('mb-search').focus({preventScroll:true})}
+lastFocus=document.activeElement;stage='picker';$('mb-picker').classList.remove('mb-hidden');$('mb-session').classList.add('mb-hidden');$('marmito-batch').classList.add('open');$('marmito-batch').setAttribute('aria-hidden','false');message('');renderPicker();mbRefreshQuota();refreshPersonalPlans();$('mb-search').focus({preventScroll:true})}
 window.marmitoBatchOpen=open;window.marmitoBatchClose=close;
 $('mb-close').onclick=close;$('mb-back').onclick=back;$('mb-edit').onclick=back;$('mb-menu').onclick=()=>{close();if(typeof openDrawer==='function')openDrawer();else document.querySelector('#drawer-toggle, .hamburger, [onclick="openDrawer()"]')?.click()};
 $('mb-search').addEventListener('input',renderPicker);
@@ -10226,13 +10293,15 @@ function mbRenderPlan(){
  const note=document.createElement('p');note.className='mb-note';note.textContent=t('Les étapes de chaque recette gardent leur ordre. Les cuissons sans surveillance sont lancées en premier, puis les tâches manuelles s’enchaînent selon le nombre de personnes. Un feu, un four ou un micro-ondes ne sert qu’à une cuisson à la fois. Les durées viennent des recettes ; une étape sans durée compte pour '+MB_UNKNOWN_STEP_MIN+' min dans l’estimation seulement.','Each recipe keeps its step order. Unattended cooking starts first, then hands-on tasks follow according to the number of people. A burner, oven or microwave only handles one cooking step at a time. Durations come from the recipes; a step without a duration counts for '+MB_UNKNOWN_STEP_MIN+' min in the estimate only.');section.append(note);
  if(!tasks.length){const p=document.createElement('p');p.textContent=t('Aucune étape disponible pour ces recettes.','No steps available for these recipes.');section.append(p);host.append(section);mbPaintBar();return;}
  const total=tasks.reduce((m,x)=>Math.max(m,x.end),0);
+ const equipmentMissing=tasks.some(x=>x.missing)||tasks.some(x=>x.holds&&((x.resource==='burner'&&mbEquipment.burners===0)||(x.resource==='oven'&&mbEquipment.ovens===0)||(x.resource==='microwave'&&mbEquipment.microwave===0)));
+ if(equipmentMissing||(mbEquipment.burners===0&&mbEquipment.ovens===0)){const warning=document.createElement('p');warning.className='mb-warning';warning.textContent=t('Vérifiez votre équipement : certaines cuissons peuvent être impossibles avec ces réglages.','Check your equipment: some cooking steps may not be possible with these settings.');section.append(warning);}
  const summary=document.createElement('p');summary.className='mb-stats';section.append(summary);
  const needs=res=>tasks.filter(x=>x.holds&&x.resource===res).length;
  [['burner',mbEquipment.burners],['oven',mbEquipment.ovens],['microwave',mbEquipment.microwave]].forEach(([res,cap])=>{if(cap<=0&&needs(res)){const w=document.createElement('p');w.className='mb-warning';w.textContent=t(needs(res)+' étape(s) utilisent un '+mbResName(res)+' mais vous avez réglé 0. Elles restent dans le plan : trouvez une solution ou changez le réglage.',needs(res)+' step(s) use a '+mbResName(res)+' but you set 0. They stay in the plan: find another way or change the setting.');section.append(w);}});
  const over=[['burner',mbEquipment.burners],['oven',mbEquipment.ovens],['microwave',mbEquipment.microwave]].filter(([res,cap])=>mbRunning().filter(x=>x.res===res).length>cap);
  if(over.length){const w=document.createElement('p');w.className='mb-warning';w.textContent=t('Des minuteurs en cours dépassent ce réglage. Ils continuent jusqu’à leur fin.','Some running timers exceed this setting. They keep running until they end.');section.append(w);}
  const cards=[];
- const update=()=>{const done=cards.filter(c=>c.checkbox.checked).length;summary.textContent=done+' / '+tasks.length+' '+t('étapes terminées','steps completed')+' · '+t('durée estimée : ','estimated time: ')+mbFmt(total*60)+' ('+mbEquipment.people+' '+t(mbEquipment.people>1?'personnes':'personne',mbEquipment.people>1?'people':'person')+', '+mbEquipment.burners+' '+t('feux','burners')+', '+mbEquipment.ovens+' '+t(mbEquipment.ovens>1?'fours':'four',mbEquipment.ovens>1?'ovens':'oven')+')';};
+ const update=()=>{const done=cards.filter(c=>c.checkbox.checked).length;summary.textContent=done+' / '+tasks.length+' '+t('étapes terminées','steps completed')+' · '+(equipmentMissing?t('durée non fiable (équipement manquant)','unreliable estimate (missing equipment)'):t('durée estimée : ','estimated time: ')+mbFmt(total*60))+' ('+mbEquipment.people+' '+t(mbEquipment.people>1?'personnes':'personne',mbEquipment.people>1?'people':'person')+', '+mbEquipment.burners+' '+t(mbEquipment.burners===1?'feu':'feux',mbEquipment.burners===1?'burner':'burners')+', '+mbEquipment.ovens+' '+t(mbEquipment.ovens>1?'fours':'four',mbEquipment.ovens>1?'ovens':'oven')+')';};
  tasks.forEach((task,pos)=>{
   const card=document.createElement('div');card.className='mb-task';const label=document.createElement('label');
   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=mbDone.has(task.key);checkbox.setAttribute('aria-label',t('Terminer étape','Complete step')+' '+(pos+1));
@@ -10269,12 +10338,14 @@ async function generate(){
  if(mbGenerating)return;
  if(userPlan!=='saveur'&&userPlan!=='chef'){message(t('Batch Cooking est réservé aux abonnés Saveur et Chef.','Batch Cooking is for Saveur and Chef subscribers.'));return;}
  const list=allowed().filter(r=>selected.has(key(r)));
- if(!list.length||list.length>limit())return;
- mbGenerating=true;$('mb-generate').disabled=true;
+ if(!list.length){message(t('Sélectionnez au moins une recette.','Select at least one recipe.'));return;}
+ if(list.length>limit()){message(t('Trop de recettes pour votre forfait.','Too many recipes for your plan.'));return;}
+ message('');mbGenerating=true;$('mb-generate').disabled=true;
  try{
   // Each newly generated session is debited atomically on the server, not in localStorage.
   const {data,error}=await sb.rpc('marmito_claim_batch_session');
   if(error)throw error;
+  ++mbUsageRequest;mbRememberUsage(data);
   if(!data||!data.allowed){message(data?.reason==='quota' ? t('Vous avez utilisé vos 12 séances de Batch Cooking ce mois-ci.','You have used your 12 Batch Cooking sessions this month.') : t('Votre abonnement ne permet pas le Batch Cooking.','Your subscription does not include Batch Cooking.'));return;}
   if(!currentUser||userPlan==='free')return;
   renderBatchSession();
@@ -10314,7 +10385,7 @@ function init(){
  let previousScroll=0;
  function sync(){const open=card.classList.contains('visible');if(open&&!screen.classList.contains('open')){previousScroll=window.scrollY;screen.scrollTop=0;}
   screen.classList.toggle('open',open);document.body.classList.toggle('marmito-v114-recipe-open',open);
-  back.textContent=window.currentLang==='en'?'← Back':'← Retour';next.textContent=window.currentLang==='en'?'Find another recipe':'Trouver une autre recette';
+  back.textContent=currentLang==='en'?'← Back':'← Retour';next.textContent=currentLang==='en'?'Find another recipe':'Trouver une autre recette';
  }
  function close(){if(!card.classList.contains('visible'))return;card.classList.remove('visible');if(typeof closeCookMode==='function')closeCookMode();sync();window.scrollTo({top:previousScroll,behavior:'instant'});}
  back.addEventListener('click',()=>{const original=document.getElementById('v94-recipe-back');if(original&&window.marmitoV94Return){original.click();sync();}else close();});
@@ -10323,6 +10394,7 @@ function init(){
   try{if(filtered&&typeof generateWithFilters==='function')generateWithFilters();else if(typeof generateRecipe==='function')generateRecipe();}finally{setTimeout(()=>{next.disabled=false;},1300);}
  });
  new MutationObserver(sync).observe(card,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('marmito-lang-changed',sync);
  // Close the dedicated screen when navigating elsewhere, without intercepting recipe actions.
  document.addEventListener('click',function(e){if(!card.classList.contains('visible')||screen.contains(e.target))return;
   const navigation=e.target.closest('.drawer-item,[data-v23-tab],.marmito-v23-bottom-nav button,.nav-link');
@@ -10515,6 +10587,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #v40-favorites-list.v51-fav-grid .fav-item{position:relative}
 #v40-favorites-list.v51-fav-grid .marmito-fav-remove{position:absolute;top:9px;right:9px;z-index:2;box-shadow:0 2px 8px #0002}
 @media(max-width:550px){#v40-favorites-list:not(.v51-fav-grid) .marmito-fav-actions{flex-direction:column;align-items:flex-end;max-width:110px}#v40-favorites-list:not(.v51-fav-grid) .marmito-fav-actions .fav-cook-btn{white-space:normal;text-align:center}}
+</style>
+
+<style id="marmito-v10739-audit-fixes">
+html[lang="en"] #shopping-overlay #shopping-contents:before{content:'Consolidated ingredient list'}
+#referral-overlay .referral-sheet-head .page-nav-header,#pricing-overlay .pricing-sheet-head .page-nav-header{background:#244934!important;overflow:visible!important}
+#referral-overlay .referral-sheet-head .page-nav-inner,#pricing-overlay .pricing-sheet-head .page-nav-inner{height:auto!important;min-height:56px!important;overflow:visible!important;align-items:center!important;padding-block:6px!important}
+#referral-overlay .page-nav-title,#pricing-overlay .page-nav-title{color:#fffdf6!important;line-height:1.2!important;font-size:clamp(18px,2.5vw,26px)!important;white-space:normal!important;max-height:none!important;height:auto!important;overflow:visible!important}
+#referral-overlay .referral-hero-title{height:auto!important;max-height:none!important;overflow:visible!important;line-height:1.2!important}
+button.btn-hamburger,button#lang-btn,button.fav-toggle,button.fav-btn,button.page-back-btn,button.sheet-close-x,button.v94-back,button.shopping-remove,button.v93-card-remove,button#shopping-close,button.v115-menu{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important}
+button.v115-menu{width:44px!important;height:44px!important;flex-basis:44px!important}
+#shopping-overlay .shopping-line label,#shopping-overlay .v93-card-ingredient label{min-height:44px;align-items:center!important;display:flex;cursor:pointer}
+#shopping-overlay .shopping-line input[type=checkbox],#shopping-overlay .v93-card-ingredient input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+.v91-validation:not(:empty),#mb-action-status:not(:empty){background:#fff0e9;color:#852c1b;border:1px solid #e8bdb0;border-radius:10px;padding:12px;font-size:14px;line-height:1.5}
+#mb-action-status:not(:empty){flex:1 1 100%}
+#mb-quota{margin-block:6px;font-weight:700;color:#355137}
+#toast.toast{z-index:240000!important;white-space:normal!important;max-width:calc(100vw - 32px);width:max-content;text-align:center;box-sizing:border-box}
+@media(max-width:420px){.header{gap:4px!important}.header #lang-btn{padding-inline:6px!important}.header .btn-hamburger{padding-inline:8px!important}}
 </style>
 </body>
 </html>
