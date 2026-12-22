@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.40">
+<meta name="marmito-build" content="V107.41">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2729,7 +2729,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <div class="shopping-foot"><button id="shopping-clear-all" onclick="clearAllShopping()" type="button"></button><button id="shopping-clear-checked" onclick="clearCheckedShopping()" type="button"></button><button id="shopping-copy" onclick="copySmartShopping()" type="button"></button></div>
 </div>
 </div>
-<footer>Marmito 2026 · Cuisines du monde, une recette à la fois.</footer>
+<footer data-v88-fr="Marmito 2026 · Cuisines du monde, une recette à la fois." data-v88-en="Marmito 2026 · World cuisines, one recipe at a time.">Marmito 2026 · Cuisines du monde, une recette à la fois.</footer>
 <!-- PROFILE MODAL -->
 <div class="profile-overlay" id="profile-overlay">
 <div class="profile-sheet" id="profile-sheet">
@@ -3455,7 +3455,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       userEl.classList.add('show');
       document.getElementById('drawer-email').textContent = currentUser.email;
       const badge = document.getElementById('drawer-plan-badge');
-      const drawerPlanLabel = userPlan === 'chef' ? '👨‍🍳 Chef' : userPlan === 'saveur' ? '🍽️ Saveur' : 'Gratuit';
+      const drawerPlanLabel = userPlan === 'chef' ? '👨‍🍳 Chef' : userPlan === 'saveur' ? '🍽️ Saveur' : (currentLang==='en'?'Free':'Gratuit');
       badge.textContent = drawerPlanLabel;
       badge.className = 'drawer-user-plan ' + (userPlan === 'free' ? 'free' : 'pro');
       document.getElementById('drawer-count').textContent = recipeCount + ' / ' + getPlanLimit() + (currentLang==='en'?' recipes used':' recettes utilisées');
@@ -3463,7 +3463,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const cta = document.getElementById('drawer-sub-cta');
       const subSection = document.getElementById('drawer-sub-section');
       if (userPlan === 'free') {
-        cta.innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">Passer à Saveur dès 3,99$/mois</button>';
+        cta.innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>';
         if (subSection) subSection.style.display = '';
       } else {
         cta.innerHTML = '';
@@ -3472,7 +3472,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       document.getElementById('drawer-bottom').style.display = 'block';
     } else {
       userEl.classList.remove('show');
-      document.getElementById('drawer-sub-cta').innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">Passer à Saveur dès 3,99$/mois</button>';
+      document.getElementById('drawer-sub-cta').innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>';
       document.getElementById('drawer-bottom').style.display = 'none';
     }
   }
@@ -4047,6 +4047,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   }
 
   function drawerAction(action) {
+    if(marmitoV92DismissPicker)marmitoV92DismissPicker();
     if (action !== 'admin') {
       const adminPanel = document.getElementById('marmito-admin-overlay');
       if (adminPanel?.classList.contains('open') && typeof marmitoCloseAdmin === 'function') {
@@ -4337,6 +4338,20 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   function marmitoPluralQty(qty){
     return String(qty||'').replace(/^(\d+(?:[.,]\d+)?)\s+(pincée|boîte|gousse|tranche|cuillère|feuille|pièce|verre)(?=\s|$)/i,(all,n,unit)=>Number(n.replace(',','.'))>=2?n+' '+unit+'s':all);
   }
+  function marmitoDisplayQuantity(value, lang=currentLang){
+    const raw=String(value??'');
+    if(lang!=='en')return raw;
+    return raw.replace(/(?:c\.?\s*(?:à\s*)?soupe|cuillères?\s+à\s+soupe|\bc\.s\.?(?=\s|$))/gi,'tbsp')
+      .replace(/(?:c\.?\s*(?:à\s*)?café|cuillères?\s+à\s+café|\bc\.c\.?(?=\s|$))/gi,'tsp')
+      .replace(/gousses?/gi,m=>m.toLowerCase().endsWith('s')?'cloves':'clove')
+      .replace(/pièces?/gi,m=>m.toLowerCase().endsWith('s')?'pieces':'piece')
+      .replace(/pincées?/gi,m=>m.toLowerCase().endsWith('s')?'pinches':'pinch')
+      .replace(/tranches?/gi,m=>m.toLowerCase().endsWith('s')?'slices':'slice')
+      .replace(/tasses?/gi,m=>m.toLowerCase().endsWith('s')?'cups':'cup')
+      .replace(/feuilles?/gi,m=>m.toLowerCase().endsWith('s')?'leaves':'leaf')
+      .replace(/boîtes?/gi,m=>m.toLowerCase().endsWith('s')?'cans':'can')
+      .replace(/(\d)\s+à\s+(\d)/g,'$1 to $2').replace(/(\d),(\d)/g,'$1.$2');
+  }
   function renderRecipeIngredients(recipe, names) {
     const el = document.getElementById('result-ingredients');
     if (!el || !recipe) return;
@@ -4352,7 +4367,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       if (qty) {
         const amount = document.createElement('span');
         amount.className = 'ing-qty';
-        amount.textContent = qty + ' ';
+        amount.textContent = marmitoDisplayQuantity(qty) + ' ';
         pill.appendChild(amount);
       }
       pill.appendChild(document.createTextNode(name));
@@ -5078,7 +5093,7 @@ function renderPlanBody(displayTitles) {
     const days = plan.map(({jour},i) => '<button type="button" class="v49-day-tab'+(i===index?' active':'')+'" data-v49-day="'+i+'"><span>'+escapeMarmitoHTML(jour)+'</span><small>'+(i+1)+'</small></button>').join('');
     const r = plan[index]?.recipe;
     const title = r ? (displayTitles[index] || r.title) : '';
-    const detail = r ? escapeMarmitoHTML(translateMeta('region',r.region) + ' · ' + r.time) : '';
+    const detail = r ? escapeMarmitoHTML(translateMeta('region',r.region) + ' · ' + marmitoDisplayRecipeTime(r)) : '';
     body.innerHTML = '<div class="v49-plan-layout">' +
       '<section class="v49-plan-main"><div class="v49-plan-eyebrow">'+(en?'MY WEEK':'MA SEMAINE')+'</div><h2>'+(en?'7-day meal plan':'Plan de repas sur 7 jours')+'</h2>'+
       '<div class="v49-day-strip">'+days+'</div>'+
@@ -5113,13 +5128,16 @@ function marmitoV92AllowedRecipes(){
  const limit=userPlan==='chef'?418:userPlan==='saveur'?180:20;
  return recipes.slice(0,limit);
 }
+let marmitoV92DismissPicker=null;
 function marmitoV92Picker(allowed,button,en){
+ if(marmitoV92DismissPicker)marmitoV92DismissPicker();
  const host=document.createElement('div');host.className='v92-picker-backdrop';host.setAttribute('role','presentation');
  const dialog=document.createElement('section');dialog.className='v92-picker';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',en?'Choose a recipe':'Choisir une recette');
  const heading=document.createElement('div');heading.className='v92-picker-heading';
  const title=document.createElement('h3');title.textContent=en?'Find your next meal':'Choisissez votre prochain repas';
  const close=document.createElement('button');close.type='button';close.className='v92-picker-close';close.textContent='×';close.setAttribute('aria-label',en?'Close':'Fermer');
- const dismiss=()=>{document.removeEventListener('keydown',esc);host.remove()};
+ const dismiss=()=>{document.removeEventListener('keydown',esc);host.remove();if(marmitoV92DismissPicker===dismiss)marmitoV92DismissPicker=null};
+ marmitoV92DismissPicker=dismiss;
  const esc=e=>{if(e.key==='Escape')dismiss()};close.onclick=dismiss;
  heading.append(title,close);dialog.append(heading);
  const subtitle=document.createElement('p');subtitle.textContent=en?`${allowed.length} recipes available with your plan`:`${allowed.length} recettes accessibles avec votre forfait`;dialog.append(subtitle);
@@ -5127,15 +5145,15 @@ function marmitoV92Picker(allowed,button,en){
  const category=document.createElement('select');category.setAttribute('aria-label',en?'Filter by category':'Filtrer par catégorie');
  const categories=[...new Set(allowed.map(r=>r.region).filter(Boolean))].sort();
  const first=document.createElement('option');first.value='';first.textContent=en?'All regions':'Toutes les régions';category.append(first);
- categories.forEach(c=>{const option=document.createElement('option');option.value=c;option.textContent=c;category.append(option)});dialog.append(category);
+ categories.forEach(c=>{const option=document.createElement('option');option.value=c;option.textContent=translateMeta('region',c);category.append(option)});dialog.append(category);
  const list=document.createElement('div');list.className='v92-picker-list';dialog.append(list);
  const clear=document.createElement('button');clear.type='button';clear.className='v92-picker-clear';clear.textContent=en?'Leave this meal empty':'Laisser ce repas vide';clear.onclick=()=>{button.dataset.value='';button.textContent=en?'Choose a recipe':'Choisir une recette';marmitoV129SyncChoice(button,null);dismiss()};dialog.append(clear);
  const render=()=>{
   list.replaceChildren();const query=input.value.trim().toLocaleLowerCase();const matches=(query?marmitoSearchResults(query,allowed,allowed.length):allowed).filter(r=>!category.value||r.region===category.value);
   if(!matches.length){const empty=document.createElement('p');empty.textContent=en?'No matching recipe':'Aucune recette correspondante';list.append(empty);return}
   matches.forEach(r=>{const item=document.createElement('button');item.type='button';item.className='v92-picker-item';
-   const name=document.createElement('strong');name.textContent=r.title;const meta=document.createElement('small');meta.textContent=[r.region,r.time].filter(Boolean).join(' · ');
-   item.append(marmitoV129PhotoNode(r),name,meta);item.onclick=()=>{button.dataset.value=r.title;button.textContent=r.title;marmitoV129SyncChoice(button,r);dismiss()};list.append(item)});
+   const name=document.createElement('strong');name.textContent=marmitoDisplayRecipeTitle(r);const meta=document.createElement('small');meta.textContent=[translateMeta('region',r.region),marmitoDisplayRecipeTime(r)].filter(Boolean).join(' · ');
+   item.append(marmitoV129PhotoNode(r),name,meta);item.onclick=()=>{button.dataset.value=r.title;button.textContent=marmitoDisplayRecipeTitle(r);marmitoV129SyncChoice(button,r);dismiss()};list.append(item)});
  };
  input.addEventListener('input',render);category.addEventListener('change',render);render();
  host.addEventListener('click',e=>{if(e.target===host)dismiss()});host.append(dialog);document.body.append(host);document.addEventListener('keydown',esc);input.focus();
@@ -5409,6 +5427,7 @@ function copyGroceryList() {
   });
 }
 function closePlanRepas() {
+  if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   document.getElementById('plan-overlay').classList.remove('open');
 }
 
@@ -5636,15 +5655,19 @@ function shoppingEntries(state){
  state.manual.forEach(x=>{const key='manual:'+x.id;entries.set(key,{key,label:x.text,qty:null,max:null,unit:'',raw:'',valid:false,manual:true});});
  return [...entries.values()].sort((a,b)=>a.label.localeCompare(b.label,'fr'));
 }
-function shoppingItemText(entry){return (entry.valid?shoppingFormatQty(entry.qty,entry.unit,entry.max)+' ':'')+shoppingDisplayName(entry,entry.label)+(entry.valid?'':entry.raw?' ('+entry.raw+')':'');}
+function shoppingItemText(entry){return (entry.valid?marmitoDisplayQuantity(shoppingFormatQty(entry.qty,entry.unit,entry.max))+' ':'')+shoppingDisplayName(entry,entry.label)+(entry.valid?'':entry.raw?' ('+marmitoDisplayQuantity(entry.raw)+')':'');}
 function openShopping(){return marmitoV99OpenShopping();}
 function closeShopping(){document.getElementById('shopping-overlay').classList.remove('open');}
 function shoppingRemoveRecipe(title){
- const state=shoppingLoad(),before=shoppingEntries(state);
+ const state=shoppingLoad(),before=shoppingEntries({...state,removed:[]});
  state.recipes=state.recipes.filter(r=>r.title!==title);
- const after=new Map(shoppingEntries(state).map(e=>[e.key,e]));
- before.forEach(e=>{if(!after.has(e.key))delete state.checked[e.key];});
- if(!state.recipes.length){state.removed=[];state.checked={};}
+ const after=new Set(shoppingEntries({...state,removed:[]}).map(e=>e.key));
+ const vanished=new Set(before.filter(e=>!after.has(e.key)).map(e=>e.key));
+ const prefix='v93:'+title+':';
+ Object.keys(state.checked).forEach(k=>{
+   if(vanished.has(k)||(k.startsWith(prefix)&&/^\d+$/.test(k.slice(prefix.length))))delete state.checked[k];
+ });
+ state.removed=state.recipes.length?state.removed.filter(k=>!vanished.has(k)):[];
  shoppingSave(state);renderShopping();
 }
 function clearAllShopping(){if(!confirm(shoppingT('confirmClear')))return;shoppingSave(shoppingEmptyState());renderShopping();}
@@ -5735,7 +5758,7 @@ function renderShopping(){
   const head=document.createElement('div');head.className='v93-card-head';
   const info=document.createElement('div');info.className='v93-card-info';
   const index=document.createElement('span');index.className='v93-card-index';index.textContent=String(i+1).padStart(2,'0');
-  const title=document.createElement('h3');title.textContent=allowed?(currentLang==='en'?(MARMITO_EN_CATALOG_V1[recipe.title]?.title||recipe.title):recipe.title):(currentLang==='en'?'Recipe unavailable on this plan':'Recette non disponible avec ce forfait');
+  const title=document.createElement('h3');title.textContent=allowed?(marmitoDisplayRecipeTitle(recipe)):(currentLang==='en'?'Recipe unavailable on this plan':'Recette non disponible avec ce forfait');
   const count=document.createElement('p');count.textContent=allowed?recipe.ingredients.length+' '+(currentLang==='en'?'ingredients':'ingrédients'):(currentLang==='en'?'Remove this recipe to free a slot':'Retirez cette recette pour libérer une place');
   info.append(index,title,count);
   if(allowed){title.classList.add('v94-recipe-link');title.tabIndex=0;title.setAttribute('role','button');title.title=currentLang==='en'?'Open recipe':'Voir la recette';title.onclick=()=>marmitoV94Recipe(recipe.title,'shopping');title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}};}
@@ -5749,7 +5772,7 @@ function renderShopping(){
     const item=document.createElement('div');item.className='v93-card-ingredient';
     const cb=document.createElement('input');cb.type='checkbox';
     const qty=scaleQty(recipeIngredientQty(recipe,j),saved.portions);
-    const text=document.createElement('span');text.textContent=(qty?qty+' ':'')+(currentLang==='en'?(MARMITO_EN_CATALOG_V1[recipe.title]?.ingredients?.[j]||name):name);
+    const text=document.createElement('span');text.textContent=(qty?marmitoDisplayQuantity(qty)+' ':'')+(currentLang==='en'?((recipe._marmitoDailyEN||MARMITO_EN_CATALOG_V1[recipe.title])?.ingredients?.[j]||name):name);
     const key='v93:'+saved.title+':'+j;
     cb.checked=!!state.checked[key];if(cb.checked)item.classList.add('checked');
     cb.addEventListener('change',()=>{const next=shoppingLoad();if(cb.checked)next.checked[key]=true;else delete next.checked[key];shoppingSave(next);item.classList.toggle('checked',cb.checked)});
@@ -5780,8 +5803,8 @@ function renderShopping(){
    entries.filter(e=>!e.manual&&shoppingDisplayName(e,e.label)===name).forEach(e=>{
     const el=rows.get(e.key);if(!el||!el.isConnected)return;
     const cb=el.querySelector('input');let qty=e.valid?shoppingFormatQty(e.qty,e.unit,e.max):'';
-    qty=qty.replace(/\bpièces\b/g,'pieces').replace(/\bpièce\b/g,'piece').replace(/\bgousses\b/g,'cloves').replace(/\bgousse\b/g,'clove').replace(/c\. à soupe/g,'tbsp').replace(/c\. à café/g,'tsp');
-    el.textContent=(qty?qty+' ':'')+translated+(!e.valid&&e.raw?' ('+e.raw+')':'');el.prepend(cb);
+    qty=marmitoDisplayQuantity(qty);
+    el.textContent=(qty?qty+' ':'')+translated+(!e.valid&&e.raw?' ('+marmitoDisplayQuantity(e.raw)+')':'');el.prepend(cb);
    });
   }));
  }
@@ -5799,9 +5822,9 @@ async function copySmartShopping(){
   lines=entries.map(e=>{
    if(e.manual)return (state.checked[e.key]?'[x] ':'[ ] ')+e.label;
    let qty=e.valid?shoppingFormatQty(e.qty,e.unit,e.max):'';
-   qty=qty.replace(/\bpièces\b/g,'pieces').replace(/\bpièce\b/g,'piece').replace(/\bgousses\b/g,'cloves').replace(/\bgousse\b/g,'clove').replace(/c\. à soupe/g,'tbsp').replace(/c\. à café/g,'tsp');
+   qty=marmitoDisplayQuantity(qty);
    const fr=shoppingDisplayName(e,e.label);
-   return (state.checked[e.key]?'[x] ':'[ ] ')+(qty?qty+' ':'')+(byName.get(fr)||fr)+(!e.valid&&e.raw?' ('+e.raw+')':'');
+   return (state.checked[e.key]?'[x] ':'[ ] ')+(qty?qty+' ':'')+(byName.get(fr)||fr)+(!e.valid&&e.raw?' ('+marmitoDisplayQuantity(e.raw)+')':'');
   });
  }
  const text=shoppingT('title')+'\n'+lines.join('\n');
@@ -5818,7 +5841,7 @@ const recipeMetaEN = {
     'Chinoise':'Chinese','Espagnole':'Spanish','Grecque':'Greek','Indienne':'Indian','Italienne':'Italian','Japonaise':'Japanese','Libanaise':'Lebanese','Mexicaine':'Mexican'
   },
   type: {
-    'Plat principal': 'Main dish',
+    'Plat principal': 'Main course',
     'Dessert': 'Dessert',
     'Boisson': 'Drink',
     'Entrée': 'Starter',
@@ -5837,6 +5860,24 @@ function translateMeta(key, val) {
   if (currentLang !== 'en') return val;
   const map = recipeMetaEN[key];
   return (map && map[val]) ? map[val] : val;
+}
+function marmitoDisplayRecipeTitle(recipe){
+  return currentLang==='en'?((recipe._marmitoDailyEN||MARMITO_EN_CATALOG_V1[recipe.title])?.title||recipe.title):recipe.title;
+}
+function marmitoDisplayRecipeTime(recipe){
+  const raw=String(recipe?.time??'');
+  if(currentLang!=='en')return raw;
+  const translated=(recipe?._marmitoDailyEN||MARMITO_EN_CATALOG_V1[recipe?.title])?.time;
+  // English database values can still contain French duration labels.
+  return (typeof translated==='string'&&translated.trim()?translated:raw)
+    .replace(/(\d)\s+à\s+(\d)/g,'$1 to $2')
+    .replace(/\benviron\b/gi,'about').replace(/\b(?:heures?|hrs?)\b/gi,'h')
+    .replace(/\bminutes?\b/gi,'min').replace(/\b(?:de\s+)?repos\b/gi,'rest')
+    .replace(/(?:de\s+)?réfrigération/gi,'chilling').replace(/(?:de\s+)?trempage/gi,'soaking')
+    .replace(/(?:de\s+)?cuisson/gi,'cooking').replace(/(?:de\s+)?préparation/gi,'preparation')
+    .replace(/marinade/gi,'marinating').replace(/refroidissement/gi,'cooling')
+    .replace(/levée/gi,'rising').replace(/minimum/gi,'minimum')
+    .replace(/\bet\b/gi,'and').replace(/(\d),(\d)/g,'$1.$2');
 }
 function translateServes(val) {
   const text = String(val);
@@ -6001,7 +6042,7 @@ const i18n = {
     'chip-cuisine-all': 'All',
     'chip-cuisine-western': 'Western',
     'card-type': 'Meal type',
-    'chip-main': 'Main dish',
+    'chip-main': 'Main course',
     'chip-dessert': 'Dessert',
     'chip-drink': 'Drink',
     'chip-starter': 'Starter',
@@ -6167,9 +6208,22 @@ function applyLang() {
   });
   const search=document.querySelector('.v31-discovery input[type="search"], .v31-discovery .search-wrap input');
   if(search)search.placeholder=en?'Search for a recipe...':'Chercher une recette...';
+  marmitoUpdateHomeOffer();
+  const drawerCount=document.getElementById('drawer-count');
+  if(drawerCount&&currentUser)drawerCount.textContent=recipeCount+' / '+getPlanLimit()+(en?' recipes used':' recettes utilisées');
+  const drawerBadge=document.getElementById('drawer-plan-badge');
+  if(drawerBadge&&currentUser&&userPlan==='free')drawerBadge.textContent=en?'Free':'Gratuit';
+  document.querySelectorAll('#drawer-sub-cta .pro-cta, #p-actions .btn-profile-upgrade').forEach(el=>el.textContent=en?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois');
+  document.querySelectorAll('.chip[data-group="type"]').forEach(el=>{el.textContent=el.dataset.type==='Tout'?(en?'All':'Tout'):translateMeta('type',el.dataset.type)});
   const sameRegion=document.getElementById('same-region-btn');
   if(sameRegion&&typeof cur!=='undefined'&&cur?.region){
-    sameRegion.textContent=(en?'See more recipes from ':'Voir d’autres recettes de ')+cur.region;
+    sameRegion.textContent=(en?'See more recipes from ':'Voir d’autres recettes de ')+translateMeta('region',cur.region);
+  }
+  if(typeof cur!=='undefined'&&cur){
+    const duration=document.getElementById('r-time'),type=document.getElementById('result-type'),region=document.getElementById('result-region');
+    if(duration)duration.textContent=marmitoDisplayRecipeTime(cur);
+    if(type)type.textContent=translateMeta('type',cur.type);
+    if(region)region.textContent=translateMeta('region',cur.region);
   }
   if(typeof window.marmitoV105RefreshLanguage==='function')window.marmitoV105RefreshLanguage();
   const anotherBtn=document.getElementById('gen-btn');
@@ -6256,6 +6310,10 @@ function toggleLang() {
     if (_rserves) _rserves.textContent = marmitoPortionLabel(_curP);
     const _rdiff = document.getElementById('r-diff');
     if (_rdiff && cur.diff) _rdiff.textContent = translateMeta('diff', cur.diff);
+    const timeEl=document.getElementById('r-time'),typeEl=document.getElementById('result-type'),regionEl=document.getElementById('result-region');
+    if(timeEl)timeEl.textContent=marmitoDisplayRecipeTime(cur);
+    if(typeEl)typeEl.textContent=translateMeta('type',cur.type);
+    if(regionEl)regionEl.textContent=translateMeta('region',cur.region);
   }
   cookRefreshStepText();
   // Refresh plan if it's currently open (re-renders day names + regions in current lang)
@@ -6968,7 +7026,7 @@ function show(recipe){
     });
   }
   document.getElementById("result-type").textContent=translateMeta('type',recipe.type);
-  document.getElementById("r-time").textContent=recipe.time;
+  document.getElementById("r-time").textContent=marmitoDisplayRecipeTime(recipe);
   document.getElementById("r-serves").textContent=translateServes(recipe.serves);
   initPortions(recipe);
   document.getElementById("r-diff").textContent=translateMeta('diff',recipe.diff);
@@ -7003,7 +7061,7 @@ function show(recipe){
   setTimeout(()=>document.getElementById("result-card").scrollIntoView({behavior:"smooth",block:"start"}),80);
   // Bouton même région
   const srb=document.getElementById("same-region-btn");
-  if(srb&&recipe.region){srb.textContent=(currentLang==='en'?'See more recipes from ':'Voir d’autres recettes de ')+recipe.region;srb.style.display="";}
+  if(srb&&recipe.region){srb.textContent=(currentLang==='en'?'See more recipes from ':'Voir d’autres recettes de ')+translateMeta('region',recipe.region);srb.style.display="";}
   // Badge cuisiné
   updateCookedUI();
   if(currentLang==="en") translateRecipeSteps(recipe.steps);
@@ -9313,6 +9371,7 @@ function marmitoV64Menu(){
   });
   document.addEventListener("change",e=>{if(e.target.closest("#marmito-filters-panel"))updateFilters();});
   document.addEventListener("DOMContentLoaded",updateFilters);
+  document.addEventListener("marmito-lang-changed",updateFilters);
 })();
 </script>
 <script id="marmito-v84-contact-lang">(function(){
@@ -9508,6 +9567,7 @@ window.marmitoClosePantry=function(){
  loadToken++;const panel=$('marmito-pantry-overlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('marmito-pantry-overlay').classList.contains('open'))window.marmitoClosePantry()});
+document.addEventListener('marmito-lang-changed',()=>{if($('marmito-pantry-overlay').classList.contains('open')){refreshText();render();}});
 })();
 </script>
 <style id="marmito-v105-style">
@@ -10000,14 +10060,16 @@ function renderPicker(){sync();const list=allowed(),valid=new Set(list.map(key))
 // Always show selected recipes first, then a short selection of matches.
 const chosenRecipes=list.filter(r=>selected.has(key(r)));
 const visible=[...filtered.filter(r=>!selected.has(key(r))).slice(0,VISIBLE_RECIPE_LIMIT),...chosenRecipes];
-visible.forEach(r=>{const label=document.createElement('label');label.className='mb-recipe';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(key(r));input.disabled=!input.checked&&selected.size>=max;input.addEventListener('change',()=>{if(input.checked&&selected.size>=max){input.checked=false;return}input.checked?selected.add(key(r)):selected.delete(key(r));message('');renderPicker()});const info=document.createElement('span');const name=document.createElement('strong');name.textContent=translated(r);const meta=document.createElement('small');meta.textContent=[r.region,r.time].filter(Boolean).join(' · ');info.append(name,meta);label.append(input,marmitoV129PhotoNode(r),info);host.append(label)});
+visible.forEach(r=>{const label=document.createElement('label');label.className='mb-recipe';const input=document.createElement('input');input.type='checkbox';input.checked=selected.has(key(r));input.disabled=!input.checked&&selected.size>=max;input.addEventListener('change',()=>{if(input.checked&&selected.size>=max){input.checked=false;return}input.checked?selected.add(key(r)):selected.delete(key(r));message('');renderPicker()});const info=document.createElement('span');const name=document.createElement('strong');name.textContent=translated(r);const meta=document.createElement('small');meta.textContent=[translateMeta('region',r.region),marmitoDisplayRecipeTime(r)].filter(Boolean).join(' · ');info.append(name,meta);label.append(input,marmitoV129PhotoNode(r),info);host.append(label)});
 const remaining=filtered.filter(r=>!selected.has(key(r))).length-visible.filter(r=>!selected.has(key(r))).length;
 const hint=document.createElement('p');hint.className='mb-note';hint.setAttribute('aria-live','polite');
 if(!q){hint.textContent=t('Affichage limité à '+VISIBLE_RECIPE_LIMIT+' recettes. Utilisez la recherche ci-dessus pour trouver une autre recette. Les recettes déjà sélectionnées restent visibles.','Showing up to '+VISIBLE_RECIPE_LIMIT+' recipes. Use the search above to find another recipe. Selected recipes stay visible.');}
 else if(!filtered.length){hint.textContent=t('Aucune recette trouvée. Essayez un autre nom.','No recipes found. Try another name.');}
 else if(remaining>0){hint.textContent=t(remaining+' autres résultats. Précisez votre recherche pour les afficher.',remaining+' more results. Refine your search to see them.');}
 else{hint.textContent=filtered.length+' '+t('résultat(s)','result(s)');}
-host.append(hint);$('mb-generate').disabled=mbGenerating;mbPaintQuota();}
+host.append(hint);
+if(Number.isFinite(max)&&selected.size>=max){const warning=document.createElement('p');warning.className='mb-warning';warning.setAttribute('role','status');warning.textContent=t('Limite de '+max+' recettes sélectionnées. Décochez une recette pour en ajouter une autre.','Selection limit of '+max+' recipes reached. Uncheck a recipe to add another.');host.prepend(warning);}
+$('mb-generate').disabled=mbGenerating;mbPaintQuota();}
 function close(){const overlay=$('marmito-batch');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});}
 function back(){if(stage==='session'){stage='picker';$('mb-picker').classList.remove('mb-hidden');$('mb-session').classList.add('mb-hidden');renderPicker()}else close()}
 function open(){if(typeof currentUser==='undefined'||!currentUser){if(typeof showToast==='function')showToast(t('Connectez-vous pour utiliser le Batch Cooking.','Sign in to use Batch Cooking.'));return}if(userPlan!=='saveur'&&userPlan!=='chef'){if(typeof showToast==='function')showToast(t('Batch Cooking est réservé aux abonnés Saveur et Chef.','Batch Cooking is available to Saveur and Chef subscribers.'));return}if(typeof closeDrawer==='function')closeDrawer();
@@ -10301,7 +10363,7 @@ function mbRenderPlan(){
  const over=[['burner',mbEquipment.burners],['oven',mbEquipment.ovens],['microwave',mbEquipment.microwave]].filter(([res,cap])=>mbRunning().filter(x=>x.res===res).length>cap);
  if(over.length){const w=document.createElement('p');w.className='mb-warning';w.textContent=t('Des minuteurs en cours dépassent ce réglage. Ils continuent jusqu’à leur fin.','Some running timers exceed this setting. They keep running until they end.');section.append(w);}
  const cards=[];
- const update=()=>{const done=cards.filter(c=>c.checkbox.checked).length;summary.textContent=done+' / '+tasks.length+' '+t('étapes terminées','steps completed')+' · '+(equipmentMissing?t('durée non fiable (équipement manquant)','unreliable estimate (missing equipment)'):t('durée estimée : ','estimated time: ')+mbFmt(total*60))+' ('+mbEquipment.people+' '+t(mbEquipment.people>1?'personnes':'personne',mbEquipment.people>1?'people':'person')+', '+mbEquipment.burners+' '+t(mbEquipment.burners===1?'feu':'feux',mbEquipment.burners===1?'burner':'burners')+', '+mbEquipment.ovens+' '+t(mbEquipment.ovens>1?'fours':'four',mbEquipment.ovens>1?'ovens':'oven')+')';};
+ const update=()=>{const done=cards.filter(c=>c.checkbox.checked).length;summary.textContent=done+' / '+tasks.length+' '+t('étapes terminées','steps completed')+' · '+(equipmentMissing?t('durée non fiable (équipement manquant)','unreliable estimate (missing equipment)'):t('durée estimée : ','estimated time: ')+mbFmt(total*60))+' ('+mbEquipment.people+' '+t(mbEquipment.people>1?'personnes':'personne',mbEquipment.people>1?'people':'person')+', '+mbEquipment.burners+' '+t(mbEquipment.burners>1?'feux':'feu',mbEquipment.burners===1?'burner':'burners')+', '+mbEquipment.ovens+' '+t(mbEquipment.ovens>1?'fours':'four',mbEquipment.ovens===1?'oven':'ovens')+')';};
  tasks.forEach((task,pos)=>{
   const card=document.createElement('div');card.className='mb-task';const label=document.createElement('label');
   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=mbDone.has(task.key);checkbox.setAttribute('aria-label',t('Terminer étape','Complete step')+' '+(pos+1));
@@ -10604,6 +10666,27 @@ button.v115-menu{width:44px!important;height:44px!important;flex-basis:44px!impo
 #mb-quota{margin-block:6px;font-weight:700;color:#355137}
 #toast.toast{z-index:240000!important;white-space:normal!important;max-width:calc(100vw - 32px);width:max-content;text-align:center;box-sizing:border-box}
 @media(max-width:420px){.header{gap:4px!important}.header #lang-btn{padding-inline:6px!important}.header .btn-hamburger{padding-inline:8px!important}}
+</style>
+<style id="marmito-v10741-consolidated-audit">
+#referral-overlay .referral-sheet-body{flex:1 1 auto!important;min-height:0!important;margin:0 auto!important;align-content:start!important}
+#referral-overlay .referral-sheet-body > *{min-width:0;box-sizing:border-box}
+#referral-overlay .referral-hero{height:auto!important;min-height:max-content!important;max-height:none!important;align-self:start!important}
+@media(min-width:900px){
+ #referral-overlay .referral-sheet-body{grid-template-rows:none!important;grid-auto-rows:max-content!important;align-items:start!important}
+ #referral-overlay .referral-sheet-body > *{max-width:100%}
+ #referral-overlay .referral-hero{width:100%;overflow:hidden!important}
+}
+@media(min-width:851px) and (max-width:1049px){
+ #pricing-overlay .plan-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #pricing-overlay .plan-card:last-child{grid-column:1/-1;width:calc((100% - 19px)/2)!important;justify-self:center;transform:none!important}
+ #pricing-overlay .plan-card.featured{transform:none!important}
+}
+@media(max-width:600px){
+ html body .header .logo-btn,html body .header #lang-btn,html body .header button.btn-hamburger,html body .header button.fav-toggle,html body .header button.fav-btn{min-height:44px!important;min-width:44px!important;box-sizing:border-box!important}
+ html body .header #lang-btn{height:44px!important;width:44px!important;flex:0 0 44px!important}
+ html body #drawer .drawer-item,html body .drawer .drawer-item,html body #marmito-filters-panel .chip,html body .v31-quick-chip,html body .v32-open-filters,html body .v32-surprise,html body .v92-picker-item,html body .v92-picker-close,html body .v92-picker-clear,html body #marmito-batch .mb-recipe,html body .home-pro-btn,html body .v33-meal-plan-button,html body .page-nav-header button,html body .marmito-pantry-row button,html body .v93-card-details summary{min-height:44px!important;box-sizing:border-box!important}
+ html body .v92-picker-close,html body .page-nav-header button{min-width:44px!important}
+}
 </style>
 </body>
 </html>
