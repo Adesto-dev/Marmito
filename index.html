@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.41">
+<meta name="marmito-build" content="V107.42">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -4091,7 +4091,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   function syncPricingCurrentPlan() {
     const active = ['free', 'saveur', 'chef'].includes(userPlan) ? userPlan : 'free';
     const config = [
-      ['free', 'btn-free', 'Découverte'],
+      ['free', 'btn-free', currentLang==='en'?'Discovery':'Découverte'],
       ['saveur', 'btn-saveur', 'Saveur'],
       ['chef', 'btn-chef', 'Chef']
     ];
@@ -4350,7 +4350,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       .replace(/tasses?/gi,m=>m.toLowerCase().endsWith('s')?'cups':'cup')
       .replace(/feuilles?/gi,m=>m.toLowerCase().endsWith('s')?'leaves':'leaf')
       .replace(/boîtes?/gi,m=>m.toLowerCase().endsWith('s')?'cans':'can')
-      .replace(/(\d)\s+à\s+(\d)/g,'$1 to $2').replace(/(\d),(\d)/g,'$1.$2');
+      .replace(/(\d)\s+à\s+(\d)/g,'$1 to $2').replace(/(\d),(\d)/g,'$1.$2')
+      .replace(/^\s*(.+?)\s+environ\s*$/i,'about $1').replace(/\benviron\b/gi,'about');
   }
   function renderRecipeIngredients(recipe, names) {
     const el = document.getElementById('result-ingredients');
@@ -6225,6 +6226,8 @@ function applyLang() {
     if(type)type.textContent=translateMeta('type',cur.type);
     if(region)region.textContent=translateMeta('region',cur.region);
   }
+  if(typeof window.marmitoV95PricingUpdate==='function')window.marmitoV95PricingUpdate();
+  if(document.getElementById('pricing-overlay')?.classList.contains('open'))syncPricingCurrentPlan();
   if(typeof window.marmitoV105RefreshLanguage==='function')window.marmitoV105RefreshLanguage();
   const anotherBtn=document.getElementById('gen-btn');
   if(anotherBtn && !anotherBtn.disabled && cur && document.getElementById('result-card')?.classList.contains('visible')) {
@@ -6324,6 +6327,7 @@ function toggleLang() {
 }
 
 function goHome() {
+  if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   const ids = ['fav-panel','result-card'];
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('visible'); });
   const overlays = ['cook-mode','profile-overlay','about-overlay','plan-overlay','auth-overlay','pricing-overlay','referral-overlay'];
@@ -7512,18 +7516,18 @@ applyLang();
 <div class="page-nav-header">
 <div class="page-nav-inner"><button aria-label="Ouvrir le menu" class="v43-page-menu v115-menu" onclick="marmitoV43OpenMenu(event)" title="Menu" type="button"><span></span><span></span><span></span></button>
 <button aria-label="Retour" class="page-back-btn" onclick="closePricing()">←</button>
-<div class="page-nav-title">Choisir un abonnement</div>
+<div class="page-nav-title" data-v88-fr="Choisir un abonnement" data-v88-en="Choose a subscription">Choisir un abonnement</div>
 </div>
 </div>
-<div class="pricing-subtitle" style="padding:12px 20px 4px;font-size:0.88rem;color:var(--fg2)">Accède à plus de recettes et de fonctionnalités</div>
+<div class="pricing-subtitle" style="padding:12px 20px 4px;font-size:0.88rem;color:var(--fg2)" data-v88-fr="Accède à plus de recettes et de fonctionnalités" data-v88-en="Unlock more recipes and features">Accède à plus de recettes et de fonctionnalités</div>
 </div>
-<div class="pricing-sheet-body"><section class="v47-hero v47-pricing-intro"><div class="v47-eyebrow">LES FORMULES MARMITO</div><h2>À chacun sa façon de cuisiner</h2><p>Compare les recettes et les fonctionnalités de chaque formule. Les tarifs et actions affichés ci-dessous restent ceux de l’application.</p></section>
+<div class="pricing-sheet-body"><section class="v47-hero v47-pricing-intro"><div class="v47-eyebrow" data-v88-fr="LES FORMULES MARMITO" data-v88-en="MARMITO PLANS">LES FORMULES MARMITO</div><h2 data-v88-fr="À chacun sa façon de cuisiner" data-v88-en="A plan for every cooking style">À chacun sa façon de cuisiner</h2><p data-v88-fr="Compare les recettes et les fonctionnalités de chaque formule. Les tarifs et actions affichés ci-dessous restent ceux de l’application." data-v88-en="Compare the recipes and features included in each plan.">Compare les recettes et les fonctionnalités de chaque formule. Les tarifs et actions affichés ci-dessous restent ceux de l’application.</p></section>
 <div class="plan-cards">
 <!-- Découverte (Free) -->
 <div class="plan-card">
 <div class="plan-card-top">
-<div class="plan-name">Découverte</div>
-<div class="plan-price free">Gratuit</div>
+<div class="plan-name" data-v88-fr="Découverte" data-v88-en="Discovery">Découverte</div>
+<div class="plan-price free" data-v88-fr="Gratuit" data-v88-en="Free">Gratuit</div>
 </div>
 <ul class="plan-features"><li>20 recettes</li><li>Recherche et filtres de base</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses : 3 recettes</li></ul>
 <button class="plan-btn free-btn" disabled="" id="btn-free" type="button">Ton plan actuel</button>
@@ -7533,12 +7537,12 @@ applyLang();
 <div class="plan-card-top">
 <div class="plan-name">Saveur</div>
 </div>
-<div class="launch-badge">Prix spécial</div>
+<div class="launch-badge" data-v88-fr="Prix spécial" data-v88-en="Special price">Prix spécial</div>
 <div class="plan-price-launch">
-<span class="plan-price-old">5,99$</span>
-<div class="plan-price-new">3,99$<span>/mois</span></div>
+<span class="plan-price-old" data-v88-fr="5,99$" data-v88-en="$5.99">5,99$</span>
+<div class="plan-price-new" data-v10742-price-fr="3,99$" data-v10742-price-en="$3.99">3,99$<span data-v88-fr="/mois" data-v88-en="/month">/mois</span></div>
 </div>
-<div class="launch-note">Premier mois seulement · puis tarif régulier chaque mois</div>
+<div class="launch-note" data-v88-fr="Premier mois seulement · puis tarif régulier chaque mois" data-v88-en="First month only · then the regular monthly price">Premier mois seulement · puis tarif régulier chaque mois</div>
 <ul class="plan-features"><li>180 recettes</li><li>Recherche et filtres avancés</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses : 20 recettes</li><li>Menu hebdomadaire Marmito</li><li>Plan de repas sur 7 jours</li><li>12 plannings personnalisés/mois</li><li>12 séances Batch Cooking/mois</li></ul>
 <button class="plan-btn pro-btn" id="btn-saveur" onclick="startCheckout('saveur',this)">Choisir Saveur →</button>
 </div>
@@ -7547,17 +7551,17 @@ applyLang();
 <div class="plan-card-top">
 <div class="plan-name">Chef</div>
 </div>
-<div class="launch-badge">Prix spécial</div>
+<div class="launch-badge" data-v88-fr="Prix spécial" data-v88-en="Special price">Prix spécial</div>
 <div class="plan-price-launch">
-<span class="plan-price-old">10,99$</span>
-<div class="plan-price-new">6,99$<span>/mois</span></div>
+<span class="plan-price-old" data-v88-fr="10,99$" data-v88-en="$10.99">10,99$</span>
+<div class="plan-price-new" data-v10742-price-fr="6,99$" data-v10742-price-en="$6.99">6,99$<span data-v88-fr="/mois" data-v88-en="/month">/mois</span></div>
 </div>
-<div class="launch-note">Premier mois seulement · puis tarif régulier chaque mois</div>
+<div class="launch-note" data-v88-fr="Premier mois seulement · puis tarif régulier chaque mois" data-v88-en="First month only · then the regular monthly price">Premier mois seulement · puis tarif régulier chaque mois</div>
 <ul class="plan-features"><li>418 recettes</li><li>Recherche et filtres avancés</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses illimitée</li><li>Menu hebdomadaire Marmito</li><li>Plan de repas sur 7 jours</li><li>Plannings illimités + duplication</li><li>Batch Cooking illimité</li><li>Conseils et astuces exclusifs</li></ul>
 <button class="plan-btn pro-btn" id="btn-chef" onclick="startCheckout('chef',this)">Choisir Chef →</button>
 </div>
 </div>
-<div class="pricing-footer">Résiliation possible à tout moment · Paiement sécurisé via Stripe</div>
+<div class="pricing-footer" data-v88-fr="Résiliation possible à tout moment · Paiement sécurisé via Stripe" data-v88-en="Cancel anytime · Secure payment via Stripe">Résiliation possible à tout moment · Paiement sécurisé via Stripe</div>
 </div>
 </div>
 </div>
@@ -8608,6 +8612,7 @@ function marmitoV41SyncProfile(){
  ];
  const pageClassNames=['profile-overlay','history-overlay','shopping-overlay','plan-overlay'];
  function closeScreens(){
+  if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   // V62: fermer Administration via son cycle de vie avant de masquer son overlay.
   // Sans cela, le piège de focus (keydown en capture) reste actif et peut bloquer
   // la navigation clavier vers Profil, Favoris ou Plan après avoir quitté Admin.
@@ -9416,6 +9421,14 @@ function marmitoV64Menu(){
  };
  function update(){
   const lang=(typeof currentLang!=='undefined'&&currentLang==='en')?'en':'fr';
+  document.querySelectorAll('#pricing-overlay [data-v88-fr][data-v88-en]').forEach(el=>{
+   const label=el.getAttribute('data-v88-'+lang);
+   if(el.textContent!==label)el.textContent=label;
+  });
+  document.querySelectorAll('#pricing-overlay [data-v10742-price-fr][data-v10742-price-en]').forEach(el=>{
+   const node=el.firstChild,label=el.getAttribute('data-v10742-price-'+lang);
+   if(node?.nodeType===3&&node.nodeValue!==label)node.nodeValue=label;
+  });
   document.querySelectorAll('#pricing-overlay .plan-card .plan-features').forEach((ul,i)=>{
    if(!features[lang][i])return;
    ul.replaceChildren(...features[lang][i].map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
@@ -10686,6 +10699,39 @@ button.v115-menu{width:44px!important;height:44px!important;flex-basis:44px!impo
  html body .header #lang-btn{height:44px!important;width:44px!important;flex:0 0 44px!important}
  html body #drawer .drawer-item,html body .drawer .drawer-item,html body #marmito-filters-panel .chip,html body .v31-quick-chip,html body .v32-open-filters,html body .v32-surprise,html body .v92-picker-item,html body .v92-picker-close,html body .v92-picker-clear,html body #marmito-batch .mb-recipe,html body .home-pro-btn,html body .v33-meal-plan-button,html body .page-nav-header button,html body .marmito-pantry-row button,html body .v93-card-details summary{min-height:44px!important;box-sizing:border-box!important}
  html body .v92-picker-close,html body .page-nav-header button{min-width:44px!important}
+}
+</style>
+<style id="marmito-v10742-final-interface">
+html[lang="en"] #pricing-overlay .plan-card.featured::before{content:"⭐ Popular"!important}
+html body .header .logo-btn,
+html body .header .header-actions button,
+html body #daily-card .daily-btn,
+html body .main .v31-quick-chip,
+html body #marmito-filters-panel button,
+html body #marmito-filters-panel select,
+html body #marmito-filters-panel input:not([type=checkbox]):not([type=radio]),
+html body #marmito-batch button,
+html body #marmito-batch select,
+html body #plan-overlay button,
+html body #plan-overlay select,
+html body #profile-overlay button,
+html body #shopping-overlay button,
+html body #shopping-overlay .v93-card-info .v94-recipe-link,
+html body #shopping-overlay .v93-card-details summary{
+ min-height:44px!important;max-height:none!important;box-sizing:border-box!important;
+}
+html body #marmito-filters-panel .chip,
+html body #marmito-filters-panel #marmito-diet-options button,
+html body #marmito-filters-panel #marmito-diet-allergens button{
+ min-height:44px!important;min-width:44px!important;max-height:none!important;
+}
+html body #shopping-overlay .v93-card-info .v94-recipe-link{display:flex;align-items:center;overflow-wrap:anywhere}
+html body #shopping-overlay .v93-card-remove,
+html body #shopping-overlay .shopping-remove,
+html body #mb-menu.v115-menu{min-width:44px!important}
+@media(max-width:900px){
+ html body .header .logo-btn,html body .header #lang-btn,html body .header .btn-hamburger,html body .header .fav-toggle{min-width:44px!important;min-height:44px!important}
+ html body .header #lang-btn{height:44px!important;width:44px!important;flex:0 0 44px!important}
 }
 </style>
 </body>
