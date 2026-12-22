@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.39">
+<meta name="marmito-build" content="V107.40">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -6176,8 +6176,8 @@ function applyLang() {
   if(anotherBtn && !anotherBtn.disabled && cur && document.getElementById('result-card')?.classList.contains('visible')) {
     anotherBtn.textContent=t('btn-another-recipe');
   }
-  const recipeCount=document.getElementById('rc');
-  if(recipeCount)recipeCount.textContent=recipes.length+(currentLang==='en'?' recipes':' recettes');
+  const recipeCountEl=document.getElementById('rc');
+  if(recipeCountEl)recipeCountEl.textContent=recipes.length+(currentLang==='en'?' recipes':' recettes');
 }
 
 function toggleLang() {
