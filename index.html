@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.52-prelim">
+<meta name="marmito-build" content="V107.53-prelim">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -11261,5 +11261,31 @@ function marmitoOpenLegal(anchor){
   window.location.href='/legal.html?lang='+l+'&from=app'+(anchor?'#'+anchor:'');
 }
 </script>
+<style id="marmito-v10753-planning-picker">
+/* Keep each recipe row at its intrinsic height inside the scrolling picker. */
+.v92-picker .v92-picker-list{
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:7px;overflow-y:auto;max-height:min(43dvh,360px);min-height:0;
+}
+.v92-picker-list > .v92-picker-item{
+  flex:0 0 auto;display:grid;
+  grid-template-columns:46px minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:12px;row-gap:4px;
+  align-items:center;min-height:44px;height:auto;
+  width:100%;min-width:0;box-sizing:border-box;
+  padding:10px 12px;text-align:left;white-space:normal;
+}
+.v92-picker-list > .v92-picker-item > .marmito-v129-photo{
+  grid-column:1;grid-row:1 / span 2;width:46px;height:46px;
+  margin-right:0;align-self:center;
+}
+.v92-picker-list > .v92-picker-item > strong,
+.v92-picker-list > .v92-picker-item > small{
+  grid-column:2;min-width:0;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.35;
+}
+.v92-picker-list > .v92-picker-item > strong{grid-row:1;align-self:end}
+.v92-picker-list > .v92-picker-item > small{grid-row:2;align-self:start}
+</style>
 </body>
 </html>
