@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.47">
+<meta name="marmito-build" content="V107.48">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2505,14 +2505,16 @@ document.addEventListener('DOMContentLoaded',function(){
 </div></details>
 <!-- Preserve existing admin role visibility management: same id and handler. -->
 <button class="drawer-item v88-main-item v88-admin-item" hidden="" id="marmito-admin-menu" onclick="marmitoNavigate('admin')" style="display:none">Administration</button>
+</div>
+<div class="v10748-drawer-footer">
 <div class="v88-sub-section" id="drawer-sub-section">
 <div class="drawer-divider"></div>
 <div class="drawer-section-label" data-i18n="section-sub">Abonnement</div>
 <div id="drawer-sub-cta"></div>
 </div>
-</div>
 <div class="drawer-bottom" id="drawer-bottom">
 <button class="drawer-item danger" data-i18n="nav-logout" onclick="drawerAction('logout')">Se déconnecter</button>
+</div>
 </div>
 </nav>
 <div class="toast" id="toast"></div>
@@ -11174,6 +11176,37 @@ html body #profile-overlay .profile-sheet-head .page-back-btn{color:#29452c!impo
  /* The drawer covers the viewport; keep its existing high stacking tier. */
  html body.marmito-drawer-open{--marmito-bottom-navigation-height:0px}
  html body.marmito-drawer-open .marmito-v23-bottom-nav.marmito-v10725-bottom-nav{display:none!important}
+}
+</style>
+<style id="marmito-v10748-drawer-footer">
+/* The menu list alone scrolls; membership controls and logout have separate
+   reserved space. Keep the original DOM IDs, labels, auth visibility and actions. */
+html body #drawer{box-sizing:border-box!important}
+html body #drawer .drawer-nav{flex:1 1 0px!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+html body #drawer .v10748-drawer-footer{
+ flex:0 0 auto;min-width:0;min-height:0;background:#102e21;
+ border-top:1px solid #ffffff24;box-sizing:border-box;
+}
+html body #drawer .v10748-drawer-footer .v88-sub-section{padding:8px 16px 6px!important}
+html body #drawer .v10748-drawer-footer .drawer-divider{display:none}
+html body #drawer .v10748-drawer-footer .drawer-section-label{margin:0 0 4px!important;padding:2px 0!important;opacity:1}
+html body #drawer #drawer-sub-cta .drawer-item{
+ width:100%!important;min-height:44px!important;box-sizing:border-box!important;
+ margin:4px 0!important;padding:8px 12px!important;line-height:1.25!important;
+ white-space:normal!important;overflow-wrap:anywhere;
+}
+html body #drawer .v10748-drawer-footer .drawer-bottom{padding:4px 16px 8px!important;flex-shrink:0}
+html body #drawer .v10748-drawer-footer .drawer-bottom .drawer-item{min-height:44px!important;box-sizing:border-box!important;margin:0!important}
+html body #drawer .v10748-drawer-footer .manage-cta{background:#dfe9d6!important;color:#25452e!important;font-weight:700!important}
+html body #drawer .v10748-drawer-footer .manage-cta:hover{background:#ebf1e6!important}
+@media(max-height:480px){
+ /* On short screens let the whole drawer scroll; no pinned footer can consume
+    the entire navigation viewport. All actions remain reachable in the flow. */
+ html body #drawer{overflow-y:auto!important;overscroll-behavior:contain}
+ html body #drawer .drawer-nav{flex:0 0 auto!important;overflow:visible!important}
+ html body #drawer .drawer-top{padding:12px 16px!important}
+ html body #drawer .drawer-logo{margin-bottom:5px!important;font-size:26px!important}
+ html body #drawer .drawer-user{margin-top:5px!important}
 }
 </style>
 </body>
