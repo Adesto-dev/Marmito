@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.48">
+<meta name="marmito-build" content="V107.52-prelim">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2502,6 +2502,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <button class="drawer-item" data-i18n="nav-tips" onclick="drawerAction('tips')">Conseils &amp; Astuces</button>
 <button class="drawer-item" data-i18n="nav-about" onclick="drawerAction('about')">À propos de Marmito</button>
 <button class="drawer-item" data-i18n="nav-share-app" onclick="drawerAction('share-app')">Inviter un ami</button>
+<button class="drawer-item" data-v88-en="Legal information" data-v88-fr="Informations légales" onclick="marmitoOpenLegal('')" type="button">Informations légales</button>
 </div></details>
 <!-- Preserve existing admin role visibility management: same id and handler. -->
 <button class="drawer-item v88-main-item v88-admin-item" hidden="" id="marmito-admin-menu" onclick="marmitoNavigate('admin')" style="display:none">Administration</button>
@@ -2707,7 +2708,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </div><div class="limit-banner" id="limit-banner">
 <h3 data-i18n="limit-title">Limite atteinte</h3>
 <p data-i18n="limit-text">Tu as généré tes 20 recettes gratuites du mois. Passe à Saveur ou Chef pour plus de recettes et toutes les régions.</p>
-<button class="btn-upgrade-big" data-i18n="btn-upgrade" onclick="startUpgrade(this)">Passer à Saveur dès 3,99$/mois</button>
+<button class="btn-upgrade-big" data-i18n="btn-upgrade" onclick="startUpgrade(this)">Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois</button>
 </div></aside></div></main>
 <!-- PLAN DE REPAS MODAL -->
 <div class="plan-overlay" id="plan-overlay" onclick="if(event.target===this)closePlanRepas()">
@@ -3090,10 +3091,11 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     panel.setAttribute('role', 'alert');
     panel.style.cssText = 'position:fixed;z-index:100100;inset:auto 12px 20px;max-width:440px;margin:auto;background:#fff8f0;color:#2a1800;border:2px solid #a9683e;border-radius:12px;padding:16px;box-shadow:0 6px 30px #0004';
     const msg = document.createElement('p');
-    msg.textContent = marmitoV22Text('Connexion temporairement indisponible. Vérifie ta connexion puis réessaie.', 'Connection temporarily unavailable. Check your connection and try again.');
+    const english = document.documentElement.lang === 'en';
+    msg.textContent = english ? 'Connection temporarily unavailable. Check your connection and try again.' : 'Connexion temporairement indisponible. Vérifie ta connexion puis réessaie.';
     const retry = document.createElement('button');
     retry.type = 'button';
-    retry.textContent = marmitoV22Text('Réessayer', 'Try again');
+    retry.textContent = english ? 'Try again' : 'Réessayer';
     retry.style.cssText = 'padding:9px 16px;border:0;border-radius:8px;background:#7a4820;color:white;cursor:pointer';
     retry.addEventListener('click', async () => {
       retry.disabled = true;
@@ -3122,6 +3124,26 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       }
       if (!session) {
         window.location.replace('/landing.html');
+        return;
+      }
+      // Brouillon V107.52 : vérifier le statut juridique avant le chargement du compte.
+      const {data:legalData,error:legalError}=await sb.rpc('marmito_get_legal_consent_status');
+      if(legalError || !Array.isArray(legalData) || legalData.length!==1) throw new Error('Legal consent status unavailable');
+      const legalStatus=legalData[0];
+      const noRequirement=legalStatus?.consent_required===false && legalStatus.legal_version===null &&
+        legalStatus.accepted===false && legalStatus.accepted_at===null;
+      const activeVersion=legalStatus?.consent_required===true &&
+        typeof legalStatus.legal_version==='string' && legalStatus.legal_version.length>0 &&
+        typeof legalStatus.accepted==='boolean' &&
+        (legalStatus.accepted ? typeof legalStatus.accepted_at==='string' && Number.isFinite(Date.parse(legalStatus.accepted_at)) : legalStatus.accepted_at===null);
+      if(!noRequirement && !activeVersion) throw new Error('Invalid legal consent status');
+      const {data:checkedSession,error:checkedError}=await sb.auth.getSession();
+      if(checkedError || checkedSession?.session?.user?.id!==session.user.id) throw new Error('Session changed during legal check');
+      if(activeVersion && !legalStatus.accepted) {
+        try {
+          sessionStorage.setItem('marmito-legal-return',JSON.stringify({uid:session.user.id,path:location.pathname+location.search+location.hash}));
+        } catch(e) {}
+        window.location.replace('/auth.html?consent=1');
         return;
       }
       currentUser = session.user;
@@ -3394,7 +3416,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     const act = document.getElementById('p-actions');
     if (!isPaid) {
       act.innerHTML = '<button class="btn-profile-upgrade" onclick="startUpgrade(this)">' +
-        (currentLang === 'en' ? 'Upgrade from $3.99/month' : 'Passer à Saveur dès 3,99$/mois') + '</button>' +
+        (currentLang === 'en' ? 'Saveur: $3.99 first month, then $5.99/month' : 'Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois') + '</button>' +
         '<button class="btn-manage-portal" onclick="manageSubscription()">' + (currentLang==='en'?'⚙️ Manage subscription':'⚙️ Gérer mon abonnement') + '</button>';
     } else {
       act.innerHTML = '<button class="btn-manage-portal" onclick="manageSubscription()">⚙️ ' +
@@ -3471,12 +3493,12 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const cta = document.getElementById('drawer-sub-cta');
       const subSection = document.getElementById('drawer-sub-section');
       const manage = '<button class="drawer-item manage-cta" data-v88-fr="Gérer mon abonnement" data-v88-en="Manage subscription" onclick="drawerAction(\'manage\')">'+(currentLang==='en'?'Manage subscription':'Gérer mon abonnement')+'</button>';
-      cta.innerHTML = (userPlan==='free' ? '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>' : '') + manage;
+      cta.innerHTML = (userPlan==='free' ? '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Saveur: $3.99 first month, then $5.99/month':'Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois')+'</button>' : '') + manage;
       if(subSection)subSection.style.display='';
       document.getElementById('drawer-bottom').style.display = 'block';
     } else {
       userEl.classList.remove('show');
-      document.getElementById('drawer-sub-cta').innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois')+'</button>';
+      document.getElementById('drawer-sub-cta').innerHTML = '<button class="drawer-item pro-cta" onclick="drawerAction(\'upgrade\')">'+(currentLang==='en'?'Saveur: $3.99 first month, then $5.99/month':'Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois')+'</button>';
       document.getElementById('drawer-bottom').style.display = 'none';
     }
   }
@@ -6096,7 +6118,7 @@ const i18n = {
     'btn-filter': 'Selon mes filtres',
     'limit-title': 'Limite atteinte',
     'limit-text': 'Tu as généré tes 20 recettes gratuites du mois. Passe à Saveur ou Chef pour plus de recettes et toutes les régions.',
-    'btn-upgrade': 'Passer à Saveur dès 3,99$/mois',
+    'btn-upgrade': 'Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois',
     'btn-copy': 'Copier',
     'btn-share': 'Partager',
     'sec-ingredients': 'Ingrédients',
@@ -6154,7 +6176,7 @@ const i18n = {
     'plan-title': 'Plan 7 jours',
     'plan-pro-title': 'Fonctionnalit&eacute; Saveur/Chef',
     'plan-pro-text': 'Le plan de repas 7 jours est r&eacute;serv&eacute; aux abonn&eacute;s Marmito Saveur/Chef.',
-    'plan-pro-btn': '✨ Passer &agrave; Saveur , d&egrave;s 3,99$/mois',
+    'plan-pro-btn': '✨ Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois',
     'plan-lbl-mon': 'Lundi',
     'plan-lbl-tue': 'Mardi',
     'plan-lbl-wed': 'Mercredi',
@@ -6220,7 +6242,7 @@ const i18n = {
     'btn-filter': '🍳 By my filters',
     'limit-title': 'Limit reached',
     'limit-text': 'You’ve used your 20 free recipes this month. Upgrade to Saveur or Chef for more recipes and all regions.',
-    'btn-upgrade': 'Upgrade from $3.99/month',
+    'btn-upgrade': 'Saveur: $3.99 first month, then $5.99/month',
     'btn-copy': 'Copy',
     'btn-share': 'Share',
     'sec-ingredients': 'Ingredients',
@@ -6271,7 +6293,7 @@ const i18n = {
     'plan-title': '7-day plan',
     'plan-pro-title': 'Pro feature',
     'plan-pro-text': 'The 7-day meal plan is reserved for Saveur and Chef subscribers.',
-    'plan-pro-btn': 'Upgrade from $3.99/month',
+    'plan-pro-btn': 'Saveur: $3.99 first month, then $5.99/month',
     'plan-lbl-mon': 'Monday',
     'plan-lbl-tue': 'Tuesday',
     'plan-lbl-wed': 'Wednesday',
@@ -6313,6 +6335,14 @@ function t(key) {
   return (dict && dict[key] !== undefined) ? dict[key] : key;
 }
 
+function marmitoSyncLegalLinks(){
+  const l=currentLang==='en'?'en':'fr';
+  document.querySelectorAll('.pricing-legal-links a[href^="/legal.html"]').forEach(a=>{
+    const url=new URL(a.href,location.href);
+    url.searchParams.set('lang',l);url.searchParams.set('from','app');
+    a.href=url.pathname+url.search+url.hash;
+  });
+}
 function applyLang() {
   const dict = i18n[currentLang];
   if(currentLang==='en'){dict['chip-time-all']='Any duration';dict['chip-time-max']='30 min max';}
@@ -6339,6 +6369,7 @@ function applyLang() {
   const langBtn = document.getElementById('lang-btn');
   if (langBtn) langBtn.textContent = currentLang === 'fr' ? 'EN' : 'FR';
   document.documentElement.lang = currentLang;
+  marmitoSyncLegalLinks();
   document.querySelectorAll('[data-v88-fr][data-v88-en]').forEach(el=>{el.textContent=el.getAttribute(currentLang==='en'?'data-v88-en':'data-v88-fr')});
   // V105.2: recipe action buttons must follow the active language, including after a toggle.
   const actionTranslations = [
@@ -6380,7 +6411,7 @@ function applyLang() {
   if(drawerCount&&currentUser)drawerCount.textContent=recipeCount+' / '+getPlanLimit()+(en?' recipes used':' recettes utilisées');
   const drawerBadge=document.getElementById('drawer-plan-badge');
   if(drawerBadge&&currentUser&&userPlan==='free')drawerBadge.textContent=en?'Free':'Gratuit';
-  document.querySelectorAll('#drawer-sub-cta .pro-cta, #p-actions .btn-profile-upgrade').forEach(el=>el.textContent=en?'Upgrade to Saveur from $3.99/month':'Passer à Saveur dès 3,99$/mois');
+  document.querySelectorAll('#drawer-sub-cta .pro-cta, #p-actions .btn-profile-upgrade').forEach(el=>el.textContent=en?'Saveur: $3.99 first month, then $5.99/month':'Saveur : 3,99 $ le 1er mois, puis 5,99 $/mois');
   document.querySelectorAll('.chip[data-group="type"]').forEach(el=>{el.textContent=el.dataset.type==='Tout'?(en?'All':'Tout'):translateMeta('type',el.dataset.type)});
   const sameRegion=document.getElementById('same-region-btn');
   if(sameRegion&&typeof cur!=='undefined'&&cur?.region){
@@ -7707,12 +7738,12 @@ applyLang();
 <div class="plan-name">Saveur</div>
 </div>
 <div class="launch-badge" data-v88-fr="Prix spécial" data-v88-en="Special price">Prix spécial</div>
-<div class="plan-price-launch">
-<span class="plan-price-old" data-v88-fr="5,99$" data-v88-en="$5.99">5,99$</span>
-<div class="plan-price-new" data-v10742-price-fr="3,99$" data-v10742-price-en="$3.99">3,99$<span data-v88-fr="/mois" data-v88-en="/month">/mois</span></div>
+<div class="plan-price-launch v10751-prices">
+<div class="v10751-price-line" data-v88-fr="3,99 $ le premier mois" data-v88-en="$3.99 first month">3,99 $ le premier mois</div>
+<div class="v10751-price-line" data-v88-fr="Puis 5,99 $ par mois" data-v88-en="Then $5.99 per month">Puis 5,99 $ par mois</div>
 </div>
-<div class="launch-note" data-v88-fr="Premier mois seulement · puis tarif régulier chaque mois" data-v88-en="First month only · then the regular monthly price">Premier mois seulement · puis tarif régulier chaque mois</div>
 <ul class="plan-features"><li>180 recettes</li><li>Recherche et filtres avancés</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses : 20 recettes</li><li>Menu hebdomadaire Marmito</li><li>Plan de repas sur 7 jours</li><li>12 plannings personnalisés/mois</li><li>12 séances Batch Cooking/mois</li></ul>
+<p class="v10752-renewal" data-v88-fr="Abonnement mensuel en dollars canadiens. Renouvellement automatique chaque mois jusqu’à résiliation." data-v88-en="Monthly subscription in Canadian dollars. Automatically renews each month until cancelled.">Abonnement mensuel en dollars canadiens. Renouvellement automatique chaque mois jusqu’à résiliation.</p>
 <button class="plan-btn pro-btn" id="btn-saveur" onclick="startCheckout('saveur',this)">Choisir Saveur →</button>
 </div>
 <!-- Chef (10.99/mois) -->
@@ -7721,16 +7752,17 @@ applyLang();
 <div class="plan-name">Chef</div>
 </div>
 <div class="launch-badge" data-v88-fr="Prix spécial" data-v88-en="Special price">Prix spécial</div>
-<div class="plan-price-launch">
-<span class="plan-price-old" data-v88-fr="10,99$" data-v88-en="$10.99">10,99$</span>
-<div class="plan-price-new" data-v10742-price-fr="6,99$" data-v10742-price-en="$6.99">6,99$<span data-v88-fr="/mois" data-v88-en="/month">/mois</span></div>
+<div class="plan-price-launch v10751-prices">
+<div class="v10751-price-line" data-v88-fr="6,99 $ le premier mois" data-v88-en="$6.99 first month">6,99 $ le premier mois</div>
+<div class="v10751-price-line" data-v88-fr="Puis 10,99 $ par mois" data-v88-en="Then $10.99 per month">Puis 10,99 $ par mois</div>
 </div>
-<div class="launch-note" data-v88-fr="Premier mois seulement · puis tarif régulier chaque mois" data-v88-en="First month only · then the regular monthly price">Premier mois seulement · puis tarif régulier chaque mois</div>
 <ul class="plan-features"><li>418 recettes</li><li>Recherche et filtres avancés</li><li>Cuisine guidée</li><li>Favoris et historique</li><li>Liste de courses illimitée</li><li>Menu hebdomadaire Marmito</li><li>Plan de repas sur 7 jours</li><li>Plannings illimités + duplication</li><li>Batch Cooking illimité</li><li>Conseils et astuces exclusifs</li></ul>
+<p class="v10752-renewal" data-v88-fr="Abonnement mensuel en dollars canadiens. Renouvellement automatique chaque mois jusqu’à résiliation." data-v88-en="Monthly subscription in Canadian dollars. Automatically renews each month until cancelled.">Abonnement mensuel en dollars canadiens. Renouvellement automatique chaque mois jusqu’à résiliation.</p>
 <button class="plan-btn pro-btn" id="btn-chef" onclick="startCheckout('chef',this)">Choisir Chef →</button>
 </div>
 </div>
 <div class="pricing-footer" data-v88-fr="Résiliation possible à tout moment · Paiement sécurisé via Stripe" data-v88-en="Cancel anytime · Secure payment via Stripe">Résiliation possible à tout moment · Paiement sécurisé via Stripe</div>
+<div class="pricing-legal-links"><span data-v88-fr="Avant de vous abonner, consultez :" data-v88-en="Before subscribing, review:">Avant de vous abonner, consultez :</span><a href="/legal.html?lang=fr&amp;from=app#vente" target="_blank" rel="noopener" data-v88-fr="Vente et abonnement" data-v88-en="Sales and subscriptions">Vente et abonnement</a><a href="/legal.html?lang=fr&amp;from=app#remboursements" target="_blank" rel="noopener" data-v88-fr="Remboursements" data-v88-en="Refunds">Remboursements</a><a href="/legal.html?lang=fr&amp;from=app#confidentialite" target="_blank" rel="noopener" data-v88-fr="Confidentialité" data-v88-en="Privacy">Confidentialité</a></div>
 </div>
 </div>
 </div>
@@ -7749,19 +7781,19 @@ applyLang();
 <div class="referral-hero">
 <div class="referral-hero-icon">🍲</div>
 <div class="referral-hero-title">Invitez vos amis et gagnez des jours gratuits</div>
-<div class="referral-hero-sub">Gagnez 7 jours dès l’inscription de votre filleul, puis 14 jours supplémentaires après son premier paiement confirmé. La remise de 50 % du filleul sera disponible lors de l’activation des paiements.</div>
+<div class="referral-hero-sub">Gagnez 7 jours dès l’inscription de votre filleul, puis 14 jours supplémentaires après son premier paiement confirmé. Un rabais de 50 % sur le premier mois peut être proposé aux filleuls admissibles, en remplacement du tarif promotionnel de lancement. Vérifiez le prix affiché avant de confirmer le paiement.</div>
 </div>
 <div class="referral-bonus-bar" id="referral-bonus-active"></div>
 <div class="referral-reward-row">
 <div class="referral-reward-box">
 <div class="referral-reward-box-icon">🎁</div>
 <div class="referral-reward-box-label">Vous gagnez</div>
-<div class="referral-reward-box-val">7 jours + 14 jours*</div>
+<div class="referral-reward-box-val">7 jours + 14 jours après paiement</div>
 </div>
 <div class="referral-reward-box">
 <div class="referral-reward-box-icon">👤</div>
 <div class="referral-reward-box-label">Votre ami gagne</div>
-<div class="referral-reward-box-val">50 % sur le 1er mois*</div>
+<div class="referral-reward-box-val">Rabais éventuel de 50 % sur le 1er mois</div>
 </div>
 </div>
 <div class="referral-link-label">Votre lien de parrainage</div>
@@ -7793,7 +7825,7 @@ applyLang();
 </div>
 <div class="referral-step">
 <div class="referral-step-num">3</div>
-<div class="referral-step-text">Vous gagnez 7 jours à son inscription. Après son premier paiement confirmé, vous gagnerez 14 jours supplémentaires. *Réduction et bonus de paiement activés ultérieurement avec Stripe.</div>
+<div class="referral-step-text">Vous gagnez 7 jours à son inscription. Après son premier paiement confirmé, vous gagnerez 14 jours supplémentaires.</div>
 </div>
 </div>
 </div>
@@ -9534,10 +9566,6 @@ function marmitoV64Menu(){
    const label=el.getAttribute('data-v88-'+lang);
    if(el.textContent!==label)el.textContent=label;
   });
-  document.querySelectorAll('#pricing-overlay [data-v10742-price-fr][data-v10742-price-en]').forEach(el=>{
-   const node=el.firstChild,label=el.getAttribute('data-v10742-price-'+lang);
-   if(node?.nodeType===3&&node.nodeValue!==label)node.nodeValue=label;
-  });
   document.querySelectorAll('#pricing-overlay .plan-card .plan-features').forEach((ul,i)=>{
    if(!features[lang][i])return;
    ul.replaceChildren(...features[lang][i].map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
@@ -9896,11 +9924,11 @@ Object.assign(translations, {
  "Nouvelles cuisines (Persane, Éthiopienne, Brésilienne), mode photo pour identifier les ingrédients, partage de recettes, et d’autres améliorations basées sur vos retours.": "New cuisines (Persian, Ethiopian, Brazilian), photo-based ingredient recognition, recipe sharing and other improvements based on your feedback.",
  "Une question": "Questions?",
  "Invitez vos amis et gagnez des jours gratuits": "Invite friends and earn free days",
- "Gagnez 7 jours dès l’inscription de votre filleul, puis 14 jours supplémentaires après son premier paiement confirmé. La remise de 50 % du filleul sera disponible lors de l’activation des paiements.": "Earn 7 days when your friend signs up, then 14 more days after their first confirmed payment. Their 50% discount will become available when payments are enabled.",
+ "Gagnez 7 jours dès l’inscription de votre filleul, puis 14 jours supplémentaires après son premier paiement confirmé. Un rabais de 50 % sur le premier mois peut être proposé aux filleuls admissibles, en remplacement du tarif promotionnel de lancement. Vérifiez le prix affiché avant de confirmer le paiement.": "Earn 7 days when your friend signs up, then 14 more days after their first confirmed payment. Eligible referred users may be offered a 50% first-month discount instead of the introductory price. Check the price shown before confirming payment.",
  "Vous gagnez": "You earn",
  "Votre ami gagne": "Your friend earns",
- "7 jours + 14 jours*": "7 days + 14 days*",
- "50 % sur le 1er mois*": "50% off the first month*",
+ "7 jours + 14 jours après paiement": "7 days + 14 days after payment",
+ "Rabais éventuel de 50 % sur le 1er mois": "Possible 50% first-month discount",
  "Votre lien de parrainage": "Your referral link",
  "Chargement…": "Loading…",
  "Partager mon lien": "Share my link",
@@ -9909,7 +9937,7 @@ Object.assign(translations, {
  "Jours enregistrés": "Days earned",
  "Copiez votre lien et envoyez-le à un ami qui ne connaît pas encore Marmito.": "Copy your link and send it to a friend who is new to Marmito.",
  "Votre ami crée son compte via votre lien.": "Your friend creates an account using your link.",
- "Vous gagnez 7 jours à son inscription. Après son premier paiement confirmé, vous gagnerez 14 jours supplémentaires. *Réduction et bonus de paiement activés ultérieurement avec Stripe.": "You earn 7 days when they sign up, plus 14 days after their first confirmed payment. *The discount and payment bonus will be enabled later with Stripe.",
+ "Vous gagnez 7 jours à son inscription. Après son premier paiement confirmé, vous gagnerez 14 jours supplémentaires.": "You earn 7 days when they sign up, plus 14 days after their first confirmed payment.",
  "ESPACE PRIVÉ · MARMITO": "PRIVATE AREA · MARMITO",
  "Gestion et modération des expériences culinaires": "Manage and moderate cooking experiences",
  "← Retour à Marmito": "← Back to Marmito",
@@ -11209,5 +11237,29 @@ html body #drawer .v10748-drawer-footer .manage-cta:hover{background:#ebf1e6!imp
  html body #drawer .drawer-user{margin-top:5px!important}
 }
 </style>
+<style>
+/* Marmito V107.49 : liens légaux (page legal.html) */
+.pricing-legal-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;padding:0 12px 22px;font-size:12px;color:#637166}
+.pricing-legal-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#a9360b;font-weight:600;text-decoration:underline}
+</style>
+<style>
+/* V107.51: both subscription amounts have equal visual weight. */
+#pricing-overlay .plan-price-launch.v10751-prices{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;margin:0 0 18px!important}
+#pricing-overlay .v10751-price-line{font-size:clamp(17px,2vw,21px);font-weight:800;line-height:1.35;color:#1c4830;text-decoration:none;overflow-wrap:break-word}
+#pricing-overlay .plan-card:last-child .v10751-price-line{color:#fff!important}
+#pricing-overlay .v10752-renewal{font-size:14px;line-height:1.45;font-weight:600;margin:0 0 12px;color:#344c3c;overflow-wrap:break-word}
+#pricing-overlay .plan-card:last-child .v10752-renewal{color:#fff!important}
+#pricing-overlay .plan-card .plan-btn{white-space:normal}
+#drawer-sub-cta .pro-cta,#p-actions .btn-profile-upgrade,.btn-upgrade-big{white-space:normal;overflow-wrap:break-word}
+</style>
+<script>
+/* Marmito V107.52 : ouvre la page légale publique, ferme le menu d'abord. */
+marmitoSyncLegalLinks();
+function marmitoOpenLegal(anchor){
+  try{closeDrawer();}catch(e){}
+  var l=(typeof currentLang!=='undefined'&&currentLang==='en')?'en':'fr';
+  window.location.href='/legal.html?lang='+l+'&from=app'+(anchor?'#'+anchor:'');
+}
+</script>
 </body>
 </html>
