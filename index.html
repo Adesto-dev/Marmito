@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.45">
+<meta name="marmito-build" content="V107.46">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2598,7 +2598,7 @@ document.addEventListener('DOMContentLoaded',function(){
 <div class="cook-header-title" id="cook-recipe-name"></div>
 <div style="display:flex;align-items:center;gap:10px">
 <div class="cook-progress-text" id="cook-progress-text"></div>
-<button onclick="closeCookMode()" onmouseout="this.style.color='rgba(250,240,228,0.7)'" onmouseover="this.style.color='#fff'" style="background:none;border:none;cursor:pointer;color:rgba(250,240,228,0.7);font-size:20px;padding:2px 4px;line-height:1;border-radius:6px;transition:color 0.15s" title="Fermer">✕</button>
+<button id="marmito-cook-close" type="button" aria-label="Fermer le mode cuisine" onclick="closeCookMode()" onmouseout="this.style.color='rgba(250,240,228,0.7)'" onmouseover="this.style.color='#fff'" style="background:none;border:none;cursor:pointer;color:rgba(250,240,228,0.7);font-size:20px;padding:2px 4px;line-height:1;border-radius:6px;transition:color 0.15s" title="Fermer">✕</button>
 </div>
 </div>
 <div class="cook-progress-bar"><div class="cook-progress-fill" id="cook-progress-fill"></div></div><div class="v79-cook-layout"><div class="v79-cook-main"><div aria-label="Progression des étapes" class="v79-rail" id="v79-cook-rail"></div>
@@ -2776,12 +2776,12 @@ document.addEventListener('DOMContentLoaded',function(){
 <section aria-label="Espaces personnels" class="v41-personal">
 <div class="v41-section-heading"><h3 id="v41-personal-heading">Mes espaces</h3><p id="v41-personal-subheading">Retrouvez votre univers culinaire</p></div>
 <div class="v41-feature-grid">
-<button class="v41-feature-card v41-favorites" onclick="marmitoOpenFavoritesPage()" type="button">
+<button class="v41-feature-card v41-favorites" onclick="marmitoOpenFavoritesPage('profile')" type="button">
 <span aria-hidden="true" class="v41-feature-art"><svg fill="none" viewbox="0 0 160 95"><ellipse cx="80" cy="70" fill="#D7C7A8" rx="62" ry="16"></ellipse><ellipse cx="80" cy="61" fill="#F8F1E4" rx="55" ry="23" stroke="#B99E72" stroke-width="3"></ellipse><path d="M36 60c15-26 66-28 88 0" fill="#628044"></path><circle cx="63" cy="52" fill="#D7743D" r="12"></circle><circle cx="91" cy="51" fill="#E8B44B" r="10"></circle><path d="M55 37c12 1 20 6 26 15M101 39c-7 4-12 9-16 14" stroke="#2E5D35" stroke-linecap="round" stroke-width="5"></path></svg></span>
 <span class="v41-feature-copy"><strong data-i18n="nav-favs">Mes favoris</strong><small id="v41-favs-desc">Vos recettes enregistrées</small></span>
 <span aria-hidden="true" class="v41-feature-arrow">→</span>
 </button>
-<button class="v41-feature-card v41-history" onclick="marmitoOpenHistoryPage()" type="button">
+<button class="v41-feature-card v41-history" onclick="marmitoOpenHistoryPage('profile')" type="button">
 <span aria-hidden="true" class="v41-feature-art"><svg fill="none" viewbox="0 0 160 95"><ellipse cx="79" cy="70" fill="#C8D1B3" rx="58" ry="15"></ellipse><rect fill="#486A42" height="35" rx="14" width="86" x="37" y="37"></rect><path d="M47 37c0-16 15-25 33-25s33 9 33 25" fill="#83A06C" stroke="#486A42" stroke-width="4"></path><circle cx="80" cy="40" fill="#D8B46C" r="7"></circle><path d="M80 20v-7" stroke="#D8B46C" stroke-linecap="round" stroke-width="4"></path></svg></span>
 <span class="v41-feature-copy"><strong data-i18n="history-title">Mon historique</strong><small id="v41-history-desc">Les recettes consultées</small></span>
 <span aria-hidden="true" class="v41-feature-arrow">→</span>
@@ -3425,9 +3425,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   function openHistoryRecipe(title) {
     const recipe = marmitoResolveSaved(title);
     if (recipe) {
-      closeProfile();
-      const navEpoch=window.marmitoV10745NavigationEpoch;
-      setTimeout(() => {if(navEpoch===window.marmitoV10745NavigationEpoch)show(recipe);}, 200);
+      if(window.marmitoV10745CloseScreens())show(recipe);
     } else {
       showToast('Recette introuvable dans la base locale.');
     }
@@ -3622,11 +3620,17 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       return '<div class="history-item" style="cursor:pointer" data-history-index="' + i + '" title="Revoir la recette"><span class="history-item-name">' + escapeMarmitoHTML(r.title) + (r.region ? ' <span style="color:var(--fg2);font-weight:400;font-size:12px">· ' + escapeMarmitoHTML(r.region) + '</span>' : '') + '</span><span class="history-item-date">' + escapeMarmitoHTML(date) + ' ›</span></div>';
     }).join('');
     list.querySelectorAll('[data-history-index]').forEach(el => {
-      el.addEventListener('click', () => { const r=historyEntries[Number(el.dataset.historyIndex)]; if(r){closeHistory();openHistoryRecipe(r.title);} });
+      el.addEventListener('click', () => { const r=historyEntries[Number(el.dataset.historyIndex)]; if(r){openHistoryRecipe(r.title);} });
     });
   }
   function closeHistory() {
     const sheet = document.querySelector('#history-overlay .history-sheet');
+    if(window.marmitoV10746HasParent('history-overlay')){
+      document.getElementById('history-overlay').classList.remove('open');
+      if(sheet)sheet.style.animation='';
+      window.marmitoV10746ReturnParent('history-overlay');
+      return;
+    }
     if (sheet) {
       sheet.style.animation = 'pageSlideOut 0.18s cubic-bezier(.4,0.2,1) forwards';
       const closeEpoch=window.marmitoV10745NavigationEpoch; setTimeout(() => { if(closeEpoch!==window.marmitoV10745NavigationEpoch)return;
@@ -3650,6 +3654,12 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
   }
   function closeContact() {
     const sheet = document.querySelector('#contact-overlay .contact-sheet');
+    if(window.marmitoV10746HasParent('contact-overlay')){
+      document.getElementById('contact-overlay').classList.remove('open');
+      if(sheet)sheet.style.animation='';
+      window.marmitoV10746ReturnParent('contact-overlay');
+      return;
+    }
     if (sheet) {
       sheet.style.animation = 'pageSlideOut 0.18s cubic-bezier(.4,0.2,1) forwards';
       const closeEpoch=window.marmitoV10745NavigationEpoch; setTimeout(() => { if(closeEpoch!==window.marmitoV10745NavigationEpoch)return;
@@ -4206,11 +4216,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     closeMarmitoSubscription(false);openPricing();
   }
   function marmitoBillingContact(){
-    closeMarmitoSubscription(false);
-    // Contact is a separate screen; close other billing/profile sheets immediately.
-    document.getElementById('profile-overlay')?.classList.remove('open','visible');
-    document.getElementById('pricing-overlay')?.classList.remove('open','visible');
-    openContact();
+    if(window.marmitoV10746RememberParent('contact-overlay','marmito-subscription-overlay'))openContact();
   }
   async function marmitoBillingAction(action){
     if(!marmitoBillingVisible()||!currentUser?.id||!marmitoBillingState||marmitoBillingBusy)return;
@@ -4536,6 +4542,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       }
       el.appendChild(pill);
     });
+    if(recipe===cur&&document.getElementById('cook-mode')?.classList.contains('visible')&&typeof marmitoV10746RenderCookIngredients==='function')marmitoV10746RenderCookIngredients();
   }
 
   let portionsUnit = 'pers.';
@@ -4864,7 +4871,7 @@ async function renderProfileHistory(){
   window.marmitoHistoryTitles=historyEntries.map(r=>r.title);
   l.innerHTML=historyEntries.map((r,i)=>{
     const date=new Date(r.created_at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'});
-    return '<div class="fav-item"><div><div class="fav-item-name">'+escapeMarmitoHTML(r.title)+'</div><div class="fav-item-region">'+escapeMarmitoHTML(r.region||'')+' · '+date+'</div></div><button class="fav-cook-btn" onclick="closeProfile();setTimeout(()=>openHistoryRecipe(window.marmitoHistoryTitles['+i+']),200)">Voir</button></div>';
+    return '<div class="fav-item"><div><div class="fav-item-name">'+escapeMarmitoHTML(r.title)+'</div><div class="fav-item-region">'+escapeMarmitoHTML(r.region||'')+' · '+date+'</div></div><button class="fav-cook-btn" onclick="openHistoryRecipe(window.marmitoHistoryTitles['+i+'])">Voir</button></div>';
   }).join("");
 }
 
@@ -7208,7 +7215,7 @@ function show(recipe){
     return "<div class=\"step\" id=\"s"+i+"\"" +(time>0?" data-t=\""+time+"\""+(step.timeMax?" data-tmax=\""+step.timeMax+"\"":""):"")+"><div class=\"step-icon-wrap\">"+iconHtml+"<span class=\"step-num\">"+(i+1)+"</span></div><div class=\"step-content\"><div class=\"v78-step-label\">"+(currentLang==="en"?"STEP ":"ÉTAPE ")+(i+1)+"</div><div class=\"step-text\">"+safeText+"</div>"+timer+"</div></div>";
   }).join("");
   document.getElementById("result-card").classList.add("visible");
-  setTimeout(()=>document.getElementById("result-card").scrollIntoView({behavior:"smooth",block:"start"}),80);
+  setTimeout(()=>{if(!document.getElementById("cook-mode")?.classList.contains("visible"))document.getElementById("result-card").scrollIntoView({behavior:"smooth",block:"start"});},80);
   // Bouton même région
   const srb=document.getElementById("same-region-btn");
   if(srb&&recipe.region){srb.textContent=(currentLang==='en'?'See more recipes from ':'Voir d’autres recettes de ')+translateMeta('region',recipe.region);srb.style.display="";}
@@ -7404,8 +7411,10 @@ async function translateTitles(frTitles) {
   } catch(e) { return frTitles; }
 }
 
+let marmitoV10746CookReturn=null;
 function startCookMode(){
-  if(!cur)return;
+  const mode=document.getElementById("cook-mode");
+  if(!cur||mode?.classList.contains("visible"))return;
   cookSpeechStop();
   cookSteps=cur.steps;cookIdx=0;
   const previous=cookProgressLoad()[cur.title];
@@ -7415,12 +7424,16 @@ function startCookMode(){
   cookProgressSave();
   // Clear any active timers
   if(cookTimer){clearInterval(cookTimer.iv);cookTimer=null;}
-  document.getElementById("cook-recipe-name").textContent=cur.title;
-  document.getElementById("cook-mode").classList.add("visible");
+  const screen=document.getElementById("marmito-v114-screen");
+  marmitoV10746CookReturn=screen?{scroll:screen.scrollTop,focus:document.activeElement}:null;
+  if(screen)screen.classList.add("v10746-cooking");
+  mode.classList.add("visible");
+  document.getElementById("cook-recipe-name").textContent=currentLang==='en'?(marmitoCatalogForRecipe(cur)?.title||cur.title):cur.title;
   document.getElementById("cook-ready").classList.remove("visible");
   document.getElementById("cook-step-view").style.display="";
   buildDots();renderCookStep();
-  document.getElementById("cook-mode").scrollIntoView({behavior:"smooth",block:"start"});
+  if(screen){screen.scrollTop=0;document.getElementById("marmito-cook-close")?.focus({preventScroll:true});}
+  else mode.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function marmitoFinishUpdateLabels(){
   const en=currentLang==='en';
@@ -7443,10 +7456,18 @@ function marmitoFinishExperience(){
   closeCookMode();
   marmitoOpenExperience();
 }
-function closeCookMode(){
+function closeCookMode(restoreRecipe=true){
   cookSpeechStop();
   if(cookTimer){clearInterval(cookTimer.iv);cookTimer=null;}
-  document.getElementById("cook-mode").classList.remove("visible");
+  const mode=document.getElementById("cook-mode"),screen=document.getElementById("marmito-v114-screen");
+  const previous=marmitoV10746CookReturn;
+  marmitoV10746CookReturn=null;
+  mode.classList.remove("visible");
+  screen?.classList.remove("v10746-cooking");
+  if(restoreRecipe&&previous&&screen?.classList.contains("open")&&document.getElementById("result-card")?.classList.contains("visible")){
+    screen.scrollTop=previous.scroll;
+    if(previous.focus?.isConnected&&previous.focus.getClientRects().length)previous.focus.focus({preventScroll:true});
+  }
 }
 function buildDots(){
   const d=document.getElementById("cook-dots");
@@ -8469,9 +8490,9 @@ function marmitoV40CloseProfileNow(){
  if(p)p.classList.remove('open');
  const sh=document.getElementById('profile-sheet');if(sh)sh.style.animation='';
 }
-function marmitoOpenFavoritesPage(){
+function marmitoOpenFavoritesPage(source){
  if(typeof closeDrawer==='function')closeDrawer();
- marmitoV40CloseProfileNow();
+ if(source!=='profile'||!window.marmitoV10746HasParent('v40-favorites-overlay','profile-overlay'))marmitoV40CloseProfileNow();
  const page=document.getElementById('v40-favorites-overlay');
  page.classList.add('open');document.body.style.overflow='hidden';
  const list=document.getElementById('v40-favorites-list');
@@ -8491,7 +8512,7 @@ function marmitoOpenFavoritesPage(){
   btn.addEventListener('click',()=>{
     const recipe=typeof recipes!=='undefined'?marmitoResolveSaved(f):null;
     if(!recipe){if(typeof showToast==='function')showToast(isEn?'Recipe not found.':'Recette introuvable.');return;}
-    marmitoCloseFavoritesPage();if(typeof show==='function')show(recipe);
+    if(window.marmitoV10745CloseScreens()&&typeof show==='function')show(recipe);
   });
   const remove=document.createElement('button');
   remove.type='button';remove.className='marmito-fav-remove';
@@ -8504,7 +8525,7 @@ function marmitoOpenFavoritesPage(){
     const fb=document.getElementById('fav-btn');
     if(fb&&cur){const active=favs.some(entry=>marmitoResolveSaved(entry)===cur);fb.innerHTML=active?FAV_SVG_FILLED:FAV_SVG_EMPTY;fb.classList.toggle('active',active);}
     renderFavs();renderProfileFavs();
-    marmitoOpenFavoritesPage();
+    marmitoOpenFavoritesPage(window.marmitoV10746HasParent('v40-favorites-overlay','profile-overlay')?'profile':undefined);
     showToast(t('toast-fav-remove'));
   });
   const actions=document.createElement('div');actions.className='marmito-fav-actions';actions.append(btn,remove);
@@ -8513,11 +8534,11 @@ function marmitoOpenFavoritesPage(){
 }
 function marmitoCloseFavoritesPage(){
  document.getElementById('v40-favorites-overlay').classList.remove('open');
- document.body.style.overflow='';
+ if(!window.marmitoV10746ReturnParent('v40-favorites-overlay'))document.body.style.overflow='';
 }
-function marmitoOpenHistoryPage(){
+function marmitoOpenHistoryPage(source){
  if(typeof closeDrawer==='function')closeDrawer();
- marmitoV40CloseProfileNow();
+ if(source!=='profile'||!window.marmitoV10746HasParent('history-overlay','profile-overlay'))marmitoV40CloseProfileNow();
  if(typeof openHistory==='function')openHistory();
 }
 </script>
@@ -8571,7 +8592,7 @@ function marmitoOpenHistoryPage(){
 </style>
 <script id="v41-profile-script">
 function marmitoV41OpenExperiences(){marmitoNavigate('experiences');}
-function marmitoV41OpenContact(){drawerAction('contact');}
+function marmitoV41OpenContact(){if(window.marmitoV10746RememberParent('contact-overlay','profile-overlay'))openContact();else drawerAction('contact');}
 function marmitoV41SyncProfile(){
  const en=typeof currentLang!=='undefined'&&currentLang==='en';
  const tr={
@@ -8618,63 +8639,39 @@ function marmitoV41SyncProfile(){
 <script id="v42-navigation-history">
 (function(){
  'use strict';
- const ids=['profile-overlay','v40-favorites-overlay','history-overlay','contact-overlay','about-overlay','tips-overlay','pricing-overlay','referral-overlay'];
- const stack=[];
- let restoring=false;
- function visible(){
-  return ids.filter(id=>{const e=document.getElementById(id);return e&&e.classList.contains('open');});
- }
- function enter(id){
-  if(restoring)return;
-  const previous=visible().filter(x=>x!==id);
-  // Each new page remembers the page that was visible immediately before it.
-  stack.push({id,previous});
- }
- function leave(id){
-  const i=stack.map(x=>x.id).lastIndexOf(id);
-  if(i<0)return;
-  const item=stack[i];stack.splice(i,1);
-  if(!item.previous.length)return;
-  setTimeout(()=>{
-   // Don't bring an old page forward if the user has already navigated elsewhere.
-   if(visible().length)return;
-   restoring=true;
-   item.previous.forEach(x=>{
-    const el=document.getElementById(x);
-    if(el)el.classList.add('open');
-   });
-   document.body.style.overflow='hidden';
-   restoring=false;
-  },230);
- }
- function wrap(openName,closeName,id){
-  const open=window[openName],close=window[closeName];
-  if(typeof open==='function'){
-   window[openName]=function(){
-    const already=visible().includes(id);
-    if(!already)enter(id);
-    return open.apply(this,arguments);
-   };
-  }
-  if(typeof close==='function'){
-   window[closeName]=function(){
-    const result=close.apply(this,arguments);
-    leave(id);
-    return result;
-   };
-  }
- }
- wrap('openProfile','closeProfile','profile-overlay');
- wrap('marmitoOpenFavoritesPage','marmitoCloseFavoritesPage','v40-favorites-overlay');
- wrap('marmitoOpenHistoryPage','closeHistory','history-overlay');
- wrap('openContact','closeContact','contact-overlay');
- wrap('openAbout','closeAbout','about-overlay');
- wrap('openTips','closeTips','tips-overlay');
- wrap('openPricing','closePricing','pricing-overlay');
- wrap('openReferral','closeReferral','referral-overlay');
- // The V40 navigation deliberately hides the profile before showing favorites/history.
- // Remember it and restore it on back, including the scroll position.
- window.marmitoV42ReturnToPrevious=leave;
+ // V107.46: only intentional contextual links retain their originating page.
+ // Primary navigation clears these records; no delayed restoration of old screens.
+ const parents=new Map();
+ const get=id=>document.getElementById(id);
+ const isOpen=id=>!!get(id)?.classList.contains('open');
+ window.marmitoV10746HasParent=function(child,parent){
+  const item=parents.get(child);
+  return !!item&&(!parent||parent===item.id)&&isOpen(item.id);
+ };
+ window.marmitoV10746RememberParent=function(child,parent){
+  if(window.marmitoV10746HasParent(child,parent)&&window.marmitoV10745IsTop(child))return true;
+  if(!isOpen(parent)||!window.marmitoV10745IsTop(parent))return false;
+  const el=get(parent);
+  parents.set(child,{id:parent,focus:document.activeElement,overflow:document.body.style.overflow,inert:el.inert});
+  el.inert=true;
+  return true;
+ };
+ window.marmitoV10746ReturnParent=function(child){
+  const item=parents.get(child);
+  if(!item)return false;
+  parents.delete(child);
+  const parent=get(item.id);
+  if(parent)parent.inert=item.inert;
+  if(!isOpen(item.id))return false;
+  document.body.style.overflow=item.overflow;
+  window.marmitoV10745Raise(item.id);
+  if(item.focus?.isConnected&&item.focus.getClientRects().length)item.focus.focus({preventScroll:true});
+  return true;
+ };
+ window.marmitoV10746ClearContexts=function(){
+  for(const item of parents.values()){const el=get(item.id);if(el)el.inert=item.inert;}
+  parents.clear();
+ };
 })();
 </script>
 <style id="v43-compact-subscription-and-menu">
@@ -8748,9 +8745,11 @@ function marmitoV41SyncProfile(){
  // Direct shortcuts inside the profile use the same page transition behavior.
  ['marmitoOpenFavoritesPage','marmitoOpenHistoryPage'].forEach(name=>{
   const old=window[name];
-  if(typeof old==='function')window[name]=function(){
+  if(typeof old==='function')window[name]=function(source){
+   const child=name==='marmitoOpenFavoritesPage'?'v40-favorites-overlay':'history-overlay';
+   if(source==='profile'&&(name!=='marmitoOpenHistoryPage'||currentUser)&&window.marmitoV10746RememberParent(child,'profile-overlay'))return old.call(this,'profile');
    if(!closeScreens())return;
-   return old.apply(this,arguments);
+   return old.call(this);
   };
  });
  // Keep bottom navigation's selected state aligned with visible full-page screens.
@@ -9429,11 +9428,23 @@ function marmitoV64Menu(){
       b.onclick=()=>{if(i!==cookIdx)cookNav(i-cookIdx);};
       rail.appendChild(b);
     });
+    window.marmitoV10746RenderCookIngredients();
+  };
+  window.marmitoV10746RenderCookIngredients=function(){
+    const list=document.getElementById("v79-ingredients-list");
+    if(!list)return;
+    const en=lang()==="en",d=dict[lang()];
     const heading=document.getElementById("v79-ingredients-heading");
+    const close=document.getElementById("marmito-cook-close");
+    if(close){close.title=en?"Close cooking mode":"Fermer le mode cuisine";close.setAttribute("aria-label",close.title);}
     if(heading)heading.textContent=d.ingredients;
     list.replaceChildren();
     if(typeof cur!=="undefined"&&cur&&Array.isArray(cur.ingredients)){
-      cur.ingredients.forEach(ing=>{
+      const english=en?marmitoCatalogForRecipe(cur):null;
+      const names=en?(english?.ingredients||cur._ingEN||cur.ingredients):cur.ingredients;
+      const title=document.getElementById("cook-recipe-name");
+      if(title)title.textContent=en?(english?.title||document.getElementById("result-title")?.textContent||cur.title):cur.title;
+      names.forEach(ing=>{
         const item=document.createElement("div");item.className="v79-ingredient-item";
         if(typeof ing==="string")item.textContent=ing;
         else if(ing&&typeof ing==="object")item.textContent=safeText(ing.qty||ing.quantity||"")+" "+safeText(ing.unit||"")+" "+safeText(ing.name||ing.ingredient||ing.fr||"");
@@ -9472,6 +9483,7 @@ function marmitoV64Menu(){
   document.addEventListener("change",e=>{if(e.target.closest("#marmito-filters-panel"))updateFilters();});
   document.addEventListener("DOMContentLoaded",updateFilters);
   document.addEventListener("marmito-lang-changed",updateFilters);
+  document.addEventListener("marmito-lang-changed",()=>{if(document.getElementById("cook-mode")?.classList.contains("visible"))window.marmitoV79RenderCookUI();});
 })();
 </script>
 <script id="marmito-v84-contact-lang">(function(){
@@ -10539,9 +10551,9 @@ function init(){
   screen.classList.toggle('open',open);document.body.classList.toggle('marmito-v114-recipe-open',open);
   back.textContent=currentLang==='en'?'← Back':'← Retour';next.textContent=currentLang==='en'?'Find another recipe':'Trouver une autre recette';
  }
- function close(){if(!card.classList.contains('visible'))return;card.classList.remove('visible');if(typeof closeCookMode==='function')closeCookMode();sync();window.scrollTo({top:previousScroll,behavior:'instant'});}
+ function close(){if(!card.classList.contains('visible'))return;card.classList.remove('visible');if(typeof closeCookMode==='function')closeCookMode(false);sync();window.scrollTo({top:previousScroll,behavior:'instant'});}
  back.addEventListener('click',()=>{const original=document.getElementById('v94-recipe-back');if(original&&marmitoV94Return){original.click();sync();}else close();});
- next.addEventListener('click',()=>{if(next.disabled)return;next.disabled=true;
+ next.addEventListener('click',()=>{if(next.disabled||guidedCook?.classList.contains('visible'))return;next.disabled=true;
   const filtered=window.marmitoV114RecipeMode==='filtered';
   try{if(filtered&&typeof generateWithFilters==='function')generateWithFilters();else if(typeof generateRecipe==='function')generateRecipe();}finally{setTimeout(()=>{next.disabled=false;},1300);}
  });
@@ -10975,6 +10987,9 @@ html body #toast.toast{z-index:600002!important}
  function closeOne(id){
   switch(id){
    case 'marmito-subscription-overlay':closeMarmitoSubscription();break;
+   case 'contact-overlay':closeContact();break;
+   case 'history-overlay':closeHistory();break;
+   case 'v40-favorites-overlay':marmitoCloseFavoritesPage();break;
    case 'marmito-admin-overlay':marmitoCloseAdmin();break;
    case 'marmito-myexp-overlay':marmitoCloseMyExperiences();break;
    case 'marmito-published-overlay':marmitoClosePublishedExperiences();break;
@@ -10997,6 +11012,7 @@ html body #toast.toast{z-index:600002!important}
  window.marmitoV10745CloseScreens=function(){
   if(blocked()){notifyBusy();return false;}
   ++window.marmitoV10745NavigationEpoch;
+  window.marmitoV10746ClearContexts();
   if(marmitoV92DismissPicker)marmitoV92DismissPicker();
   // Existing lifecycle methods release focus listeners, cancel stale reads
   // and invalidate billing requests before generic hiding.
@@ -11013,7 +11029,7 @@ html body #toast.toast{z-index:600002!important}
   if(active('marmito-filters-panel'))marmitoFiltersClose();
   if(active('plan-overlay'))closePlanRepas();
   if(active('shopping-overlay'))closeShopping();
-  if(get('cook-mode')?.classList.contains('visible'))closeCookMode();
+  if(get('cook-mode')?.classList.contains('visible'))closeCookMode(false);
   ['result-card','fav-panel','cook-mode'].forEach(hide);
   pages.forEach(hide);
   const fav=get('marmito-favorites-page');if(fav)fav.hidden=true;
@@ -11070,5 +11086,18 @@ html body #toast.toast{z-index:600002!important}
  else init();
 })();
 </script>
+<style id="marmito-v10746-context-and-cooking">
+html body #marmito-v114-screen.v10746-cooking > .v114-toolbar,
+html body #marmito-v114-screen.v10746-cooking > #result-card{display:none!important}
+html body #marmito-v114-screen.v10746-cooking{scroll-behavior:auto!important}
+html body #cook-mode .cook-header{min-width:0;flex-wrap:wrap;gap:10px}
+html body #cook-mode .cook-header-title{min-width:0;overflow-wrap:anywhere}
+html body #marmito-cook-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;box-sizing:border-box!important;display:inline-flex;align-items:center;justify-content:center;color:#fffdf6!important}
+html body #contact-overlay .contact-sheet-head .page-nav-title{color:#fffdf6!important;opacity:1!important;line-height:1.2!important}
+html body #contact-overlay .contact-sheet-head .page-nav-header{background:#244934!important}
+html body #marmito-v105-overlay button,
+html body #history-overlay button,
+html body #marmito-pantry-overlay button{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important}
+</style>
 </body>
 </html>
