@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<meta name="marmito-build" content="V107.52-prelim">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marmito — Connexion</title>
@@ -141,13 +142,25 @@ body{background:radial-gradient(ellipse at 15% 10%,#e8efdf 0,transparent 45%),ra
 .btn-primary:hover{background:#a9360b}
 .btn-google{border-radius:999px;min-height:46px;background:#fff}
 .footer-note a{color:#a9360b}
+/* Marmito : écran de consentement et liens légaux */
+#legal-gate [hidden],#legal-gate[hidden]{display:none!important}
+#forgot-link{min-height:44px}
+.legal-gate-help{margin:12px 0 0;font-size:.85rem;line-height:1.45;text-align:center}
+.legal-gate-help a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#a9360b}
+#legal-gate-retry:not([hidden]){margin-top:8px}
+.consent-row{display:flex;align-items:flex-start;gap:12px;margin:2px 0 14px;font-size:.86rem;line-height:1.45;color:#355643}
+.consent-row input{flex:0 0 auto;width:24px;height:24px;margin:10px 0 0;accent-color:#c94715;cursor:pointer}
+.consent-row label{display:block;min-height:44px;padding:10px 0;cursor:pointer}
+.consent-row a{color:#a9360b;font-weight:600}
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:6px;max-width:460px}
+.legal-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:.82rem;color:#a9360b;text-decoration:underline}
 @media(max-width:480px){.card{padding:24px 20px}.auth-logo{font-size:2rem}}
 </style>
 </head>
 <body>
 
 <div class="auth-logo">Marmi<span>to</span></div>
-<p class="tagline">Cuisines du monde, une recette a la fois</p>
+<p class="tagline">Cuisines du monde, une recette à la fois</p>
 
 <div class="card">
   <div class="tabs">
@@ -155,7 +168,20 @@ body{background:radial-gradient(ellipse at 15% 10%,#e8efdf 0,transparent 45%),ra
     <div class="tab" onclick="switchTab('signup')">Inscription</div>
   </div>
 
-  <div id="msg" class="msg"></div>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  <!-- Consentement après identification : aucune acceptation du brouillon. -->
+  <section id="legal-gate" hidden aria-labelledby="legal-gate-title">
+    <h2 id="legal-gate-title" style="font-size:1.2rem;margin:0 0 12px">Conditions d’utilisation</h2>
+    <p id="legal-gate-message" role="status" aria-live="polite" style="line-height:1.5;margin:0 0 12px"></p>
+    <div class="consent-row" id="legal-gate-agreement" hidden>
+      <input type="checkbox" id="legal-gate-check" aria-required="true">
+      <label for="legal-gate-check">J’ai lu et j’accepte les <a href="/legal.html?lang=fr&amp;from=auth#conditions" target="_blank" rel="noopener">conditions d’utilisation</a> et je prends connaissance de la <a href="/legal.html?lang=fr&amp;from=auth#confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</label>
+    </div>
+    <button type="button" class="btn-primary" id="legal-gate-accept" onclick="acceptLegalTerms()" hidden>Accepter et continuer</button>
+    <button type="button" class="btn-primary" id="legal-gate-retry" onclick="retryLegalStatus()" hidden>Réessayer</button>
+    <p class="legal-gate-help" id="legal-gate-help" hidden><a href="/legal.html?lang=fr&amp;from=auth" target="_blank" rel="noopener">Informations légales</a> · <a href="mailto:collabanty@gmail.com">Contacter Marmito</a></p>
+    <button type="button" id="legal-gate-cancel" onclick="cancelLegalGate()" style="display:block;min-height:44px;margin:12px auto 0;background:none;border:0;color:#a9360b;text-decoration:underline;cursor:pointer;font:inherit">Se déconnecter</button>
+  </section>
 
   <div id="login-form">
     <div class="field">
@@ -197,15 +223,16 @@ body{background:radial-gradient(ellipse at 15% 10%,#e8efdf 0,transparent 45%),ra
       <input type="email" id="signup-email" placeholder="vous@exemple.com" autocomplete="email">
     </div>
     <div class="field">
-      <label>Mot de passe (8 caracteres min.)</label>
+      <label>Mot de passe (8 caractères min.)</label>
       <input type="password" id="signup-pass" placeholder="••••••••" autocomplete="new-password">
     </div>
-    <button class="btn-primary" id="btn-signup" onclick="doSignup()">Creer mon compte</button>
+
+    <button class="btn-primary" id="btn-signup" onclick="doSignup()">Créer mon compte</button>
   </div>
 
-  <div class="divider">ou</div>
+  <div class="divider" id="auth-google-divider">ou</div>
 
-  <button class="btn-google" onclick="doGoogle()">
+  <button class="btn-google" id="auth-google-button" onclick="doGoogle()">
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -216,7 +243,13 @@ body{background:radial-gradient(ellipse at 15% 10%,#e8efdf 0,transparent 45%),ra
   </button>
 </div>
 
-<p class="footer-note">En vous inscrivant, vous acceptez nos <a href="#">conditions d'utilisation</a>.</p>
+<p class="footer-note">Consultez les conditions d’utilisation et la politique de confidentialité ci-dessous. Lorsqu’une version définitive est en vigueur, son acceptation sera demandée avant l’accès à Marmito.</p>
+<nav class="legal-links" aria-label="Informations légales">
+  <a href="/legal.html?lang=fr&amp;from=auth#conditions" target="_blank" rel="noopener">Conditions d'utilisation</a>
+  <a href="/legal.html?lang=fr&amp;from=auth#confidentialite" target="_blank" rel="noopener">Confidentialité</a>
+  <a href="/legal.html?lang=fr&amp;from=auth#remboursements" target="_blank" rel="noopener">Remboursements</a>
+  <a href="/legal.html?lang=fr&amp;from=auth" target="_blank" rel="noopener">Informations légales</a>
+</nav>
 
 <script>
 const SUPABASE_URL = 'https://osfhpzgfqpbzyrbjkajk.supabase.co';
@@ -240,11 +273,141 @@ if (inviteCode && /^[A-Z0-9]{6,24}$/i.test(inviteCode)) {
 }
 let authNavigationStarted = false;
 let passwordRecoveryActive = recoveryReturn;
-function goToAppOnce(session) {
-  if (!session?.access_token || !session?.user || authNavigationStarted) return;
-  if (recoveryReturn || passwordRecoveryActive) return;
-  authNavigationStarted = true;
-  window.location.replace('/');
+
+// Brouillon : remplacer null uniquement quand legal.html contient la version
+// définitive archivée et faire correspondre cette valeur au registre serveur.
+const MARMITO_LEGAL_DOCUMENT_VERSION = null;
+const LEGAL_RETURN_KEY = 'marmito-legal-return';
+let legalChecking = false;
+let legalSubmitting = false;
+let legalPending = null;
+let legalGateOpen = false;
+let legalCheckEpoch = 0;
+let recoveryResumeSession = null;
+
+function legalEl(id) { return document.getElementById(id); }
+function legalShow(message, {pending=null,retry=false,busy=false}={}) {
+  legalGateOpen = true;
+  legalPending = pending;
+  for (const id of ['login-form','signup-form','recovery-form','new-password-form','auth-google-divider','auth-google-button']) {
+    legalEl(id).style.display='none';
+  }
+  document.querySelector('.tabs').style.display='none';
+  legalEl('legal-gate').hidden=false;
+  legalEl('legal-gate-message').textContent=message;
+  legalEl('legal-gate-agreement').hidden=!pending;
+  legalEl('legal-gate-check').checked=false;
+  legalEl('legal-gate-accept').hidden=!pending;
+  legalEl('legal-gate-accept').disabled=busy;
+  legalEl('legal-gate-retry').hidden=!retry;
+  legalEl('legal-gate-help').hidden=!retry;
+  legalEl('legal-gate-cancel').disabled=busy;
+  clearMsg();
+}
+function legalStatus(data) {
+  if (!Array.isArray(data) || data.length!==1) throw new Error('Invalid consent status');
+  const s=data[0];
+  if (s?.consent_required===false && s.legal_version===null && s.accepted===false && s.accepted_at===null) return s;
+  if (s?.consent_required===true && typeof s.legal_version==='string' && s.legal_version.length &&
+      typeof s.accepted==='boolean' &&
+      (s.accepted ? typeof s.accepted_at==='string' && Number.isFinite(Date.parse(s.accepted_at)) : s.accepted_at===null)) return s;
+  throw new Error('Invalid consent status');
+}
+function legalReturnPath(uid) {
+  try {
+    const stored=JSON.parse(sessionStorage.getItem(LEGAL_RETURN_KEY)||'null');
+    sessionStorage.removeItem(LEGAL_RETURN_KEY);
+    if (stored?.uid===uid && typeof stored.path==='string') {
+      const u=new URL(stored.path,location.origin);
+      if(u.origin===location.origin && ['/','/index.html'].includes(u.pathname))
+        return u.pathname+u.search+u.hash;
+    }
+  } catch(e) {}
+  return '/';
+}
+async function goToAppOnce(session, force=false) {
+  if (!session?.access_token || !session?.user?.id || authNavigationStarted ||
+      passwordRecoveryActive || legalChecking || legalSubmitting) return;
+  if (!force && legalPending?.uid===session.user.id) return;
+  legalChecking=true;
+  const checkEpoch=legalCheckEpoch;
+  legalShow('Vérification des conditions d’utilisation…',{busy:true});
+  try {
+    const {data:before,error:beforeError}=await sb.auth.getSession();
+    if(checkEpoch!==legalCheckEpoch) return;
+    if(beforeError || before?.session?.user?.id!==session.user.id) throw new Error('Session changed');
+    const {data,error}=await sb.rpc('marmito_get_legal_consent_status');
+    if(error) throw error;
+    const status=legalStatus(data);
+    const {data:after,error:afterError}=await sb.auth.getSession();
+    if(afterError || after?.session?.user?.id!==session.user.id) throw new Error('Session changed');
+    if(passwordRecoveryActive || checkEpoch!==legalCheckEpoch) return;
+    if(!status.consent_required || status.accepted) {
+      authNavigationStarted=true;
+      window.location.replace(legalReturnPath(session.user.id));
+      return;
+    }
+    if(status.legal_version!==MARMITO_LEGAL_DOCUMENT_VERSION) {
+      legalShow('La version juridique en vigueur n’est pas disponible sur cette page. Réessayez plus tard ou contactez Marmito.',{retry:true});
+      return;
+    }
+    legalShow('Pour continuer, consultez et acceptez les conditions en vigueur.', {
+      pending:{uid:session.user.id,version:status.legal_version}
+    });
+  } catch(e) {
+    if(!passwordRecoveryActive && checkEpoch===legalCheckEpoch) legalShow('Impossible de vérifier les conditions pour le moment. Réessayez.',{retry:true});
+  } finally {
+    legalChecking=false;
+    const resume=recoveryResumeSession;
+    recoveryResumeSession=null;
+    if(resume && !passwordRecoveryActive) await goToAppOnce(resume,true);
+  }
+}
+async function retryLegalStatus() {
+  if(legalChecking || legalSubmitting || authNavigationStarted) return;
+  try {
+    const {data,error}=await sb.auth.getSession();
+    if(error) throw error;
+    if(!data?.session) { window.location.replace('/auth.html'); return; }
+    await goToAppOnce(data.session,true);
+  } catch(e) {
+    legalShow('Impossible de vérifier la session. Réessayez.',{retry:true});
+  }
+}
+async function acceptLegalTerms() {
+  if(legalSubmitting || legalChecking || !legalPending || !legalEl('legal-gate-check').checked ||
+     legalPending.version!==MARMITO_LEGAL_DOCUMENT_VERSION) {
+    if(legalPending && !legalEl('legal-gate-check').checked) showMsg('Cochez la case pour accepter les conditions.','error');
+    return;
+  }
+  const pending={...legalPending};
+  legalSubmitting=true;
+  legalEl('legal-gate-accept').disabled=true;
+  legalEl('legal-gate-cancel').disabled=true;
+  try {
+    const {data,error}=await sb.auth.getSession();
+    if(error || data?.session?.user?.id!==pending.uid) throw new Error('Session changed');
+    const {error:acceptError}=await sb.rpc('marmito_accept_legal_terms',{p_version:pending.version});
+    if(acceptError) throw acceptError;
+  } catch(e) {
+    legalShow('Impossible d’enregistrer l’acceptation. Réessayez : si nécessaire, vous devrez cocher de nouveau la case.',{retry:true});
+    return;
+  } finally { legalSubmitting=false; }
+  // Ne jamais ouvrir l’application sur la seule réponse d’écriture.
+  await retryLegalStatus();
+}
+async function cancelLegalGate() {
+  if(legalChecking || legalSubmitting) return;
+  legalSubmitting=true;
+  legalEl('legal-gate-cancel').disabled=true;
+  try {
+    const {error}=await sb.auth.signOut({scope:'local'});
+    if(error) throw error;
+    try { sessionStorage.removeItem(LEGAL_RETURN_KEY); } catch(e) {}
+    window.location.replace('/landing.html');
+  } catch(e) {
+    legalShow('Impossible de vous déconnecter. Réessayez.',{retry:true});
+  } finally { legalSubmitting=false; }
 }
 function oauthFailure(message) {
   showMsg('Connexion Google non finalisée : ' + message, 'error');
@@ -295,11 +458,13 @@ sb.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
     passwordRecoveryActive = true;
     showNewPasswordForm();
-  } else if (event === 'SIGNED_IN' && session && !passwordRecoveryActive) goToAppOnce(session);
+  } else if (event === 'SIGNED_IN' && session && !passwordRecoveryActive) {
+    // Sortir du callback Supabase avant d’appeler son client.
+    setTimeout(()=>goToAppOnce(session),0);
+  }
 });
-finishAuthReturn();
-
 function switchTab(tab){
+  if(legalGateOpen) return;
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
   document.getElementById('login-form').style.display=tab==='login'?'':'none';
   document.getElementById('signup-form').style.display=tab==='signup'?'':'none';
@@ -328,6 +493,13 @@ function showRecoveryForm(){
 }
 function showNewPasswordForm(){
   passwordRecoveryActive=true;
+  legalCheckEpoch++;
+  recoveryResumeSession=null;
+  legalGateOpen=false;
+  legalPending=null;
+  legalEl('legal-gate').hidden=true;
+  legalEl('auth-google-divider').style.display='none';
+  legalEl('auth-google-button').style.display='none';
   document.querySelector('.tabs').style.display='none';
   document.getElementById('login-form').style.display='none';
   document.getElementById('signup-form').style.display='none';
@@ -366,8 +538,9 @@ async function saveNewPassword(){
     if(error) throw error;
     // Conserver la session courante et terminer sur l'application.
     passwordRecoveryActive=false;
-    authNavigationStarted=true;
-    window.location.replace('/');
+    window.history.replaceState(null,'',window.location.pathname);
+    if(legalChecking) recoveryResumeSession=data.session;
+    else await goToAppOnce(data.session,true);
   } catch(e) {
     showMsg('Réinitialisation impossible ou lien expiré. Demandez un nouveau lien.','error');
     btn.disabled=false;btn.textContent='Enregistrer le nouveau mot de passe';
@@ -380,16 +553,19 @@ async function doLogin(){
   if(!email||!pass){showMsg('Remplissez tous les champs.','error');return;}
   const btn=document.getElementById('btn-login');
   btn.disabled=true;btn.textContent='Connexion...';
-  const{error}=await sb.auth.signInWithPassword({email,password:pass});
-  if(error){showMsg(error.message,'error');btn.disabled=false;btn.textContent='Se connecter';}
-  else window.location.href='/';
+  try {
+    const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error) throw error;
+    if(!data?.session) throw new Error('Session non créée');
+    await goToAppOnce(data.session);
+  } catch(e) { showMsg(e.message||'Connexion impossible.','error');btn.disabled=false;btn.textContent='Se connecter'; }
 }
 
 async function doSignup(){
   const email=document.getElementById('signup-email').value.trim();
   const pass=document.getElementById('signup-pass').value;
   if(!email||!pass){showMsg('Remplissez tous les champs.','error');return;}
-  if(pass.length<8){showMsg('Le mot de passe doit avoir au moins 8 caracteres.','error');return;}
+  if(pass.length<8){showMsg('Le mot de passe doit avoir au moins 8 caractères.','error');return;}
   const btn=document.getElementById('btn-signup');
   btn.disabled=true;btn.textContent='Creation...';
   // V61 : transmettre le code en métadonnées, en plus du stockage local.
@@ -397,13 +573,17 @@ async function doSignup(){
   let referralCode = null;
   try { referralCode = localStorage.getItem('marmito-pending-ref'); } catch(e) {}
   if (referralCode && !/^[A-Z0-9]{6,24}$/.test(referralCode)) referralCode = null;
+  // Aucun consentement n’est inventé dans les métadonnées du compte.
   const signupOptions = referralCode ? { data: { marmito_referral_code: referralCode } } : {};
-  const{error}=await sb.auth.signUp({email,password:pass,options:signupOptions});
-  if(error){showMsg(error.message,'error');btn.disabled=false;btn.textContent='Creer mon compte';}
-  else showMsg('Compte cree ! Verifiez votre courriel pour confirmer.','success');
+  const{data,error}=await sb.auth.signUp({email,password:pass,options:signupOptions});
+  if(error){showMsg(error.message,'error');btn.disabled=false;btn.textContent='Créer mon compte';}
+  else if(data?.session) await goToAppOnce(data.session);
+  else showMsg('Compte créé ! Vérifiez votre courriel pour confirmer.','success');
 }
 
 async function doGoogle(){
+  if(legalGateOpen || passwordRecoveryActive) return;
+  // Le même contrôle après OAuth s’applique aux deux onglets.
   const{error}=await sb.auth.signInWithOAuth({
     provider:'google',
     options:{redirectTo:window.location.origin+'/auth.html',queryParams:{prompt:'select_account'}}
@@ -412,7 +592,7 @@ async function doGoogle(){
 }
 
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;
+  if(e.key!=='Enter'||legalGateOpen||!e.target?.matches('input:not([type=checkbox])'))return;
   const loginVisible=document.getElementById('login-form').style.display!=='none';
   if(document.getElementById('new-password-form').style.display!=='none')saveNewPassword();
   else if(document.getElementById('recovery-form').style.display!=='none')sendPasswordReset();
@@ -420,6 +600,7 @@ document.addEventListener('keydown',e=>{
 });
 
 if(new URLSearchParams(location.search).get('signup')==='1')switchTab('signup');
+finishAuthReturn();
 </script>
 </body>
 </html>
