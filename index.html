@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.46">
+<meta name="marmito-build" content="V107.47">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -10684,7 +10684,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <!-- V107.26 — Barre de navigation persistante sur toutes les pages mobiles -->
 <style id="marmito-v10726-persistent-navigation">
 @media (max-width:700px){
-  :root{--marmito-bottom-navigation-height:calc(94px + env(safe-area-inset-bottom, 0px))}
+  :root{--marmito-bottom-navigation-height:calc(66px + env(safe-area-inset-bottom, 0px))}
   /* Surclasse toutes les anciennes règles qui masquaient la barre en fiche recette. */
   body .marmito-v23-bottom-nav.marmito-v10725-bottom-nav,
   body.marmito-v24-recipe-open .marmito-v23-bottom-nav.marmito-v10725-bottom-nav{
@@ -11098,6 +11098,83 @@ html body #contact-overlay .contact-sheet-head .page-nav-header{background:#2449
 html body #marmito-v105-overlay button,
 html body #history-overlay button,
 html body #marmito-pantry-overlay button{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important}
+</style>
+<style id="marmito-v10747-mobile-layout">
+/* V107.47 — one shared border-box height for the five-tab bar and full-page
+   surfaces. Do not mix a fixed 94px reserve with an intrinsically sized bar. */
+html body #profile-overlay .profile-sheet-head .page-nav-header{background:#fbf8f1!important;border-bottom:1px solid #e2e6d9}
+html body #profile-overlay .profile-sheet-head .page-nav-title,
+html body #profile-overlay .profile-sheet-head .page-back-btn{color:#29452c!important;opacity:1!important}
+@media(max-width:700px){
+ html body .marmito-v23-bottom-nav.marmito-v10725-bottom-nav,
+ html body.marmito-v24-recipe-open .marmito-v23-bottom-nav.marmito-v10725-bottom-nav{
+  height:var(--marmito-bottom-navigation-height)!important;
+  min-height:var(--marmito-bottom-navigation-height)!important;
+  max-height:var(--marmito-bottom-navigation-height)!important;
+  box-sizing:border-box!important;
+  padding:3px 3px calc(3px + env(safe-area-inset-bottom, 0px))!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  background:#faf7f0!important;
+ }
+ html body .marmito-v10725-bottom-nav button{
+  box-sizing:border-box!important;
+  min-width:44px!important;min-height:44px!important;height:100%!important;
+  padding:0 1px!important;gap:2px!important;
+  font-size:clamp(9px,2.5vw,11px)!important;line-height:1.12!important;
+ }
+ html body .marmito-v10725-bottom-nav button>svg{width:23px!important;height:23px!important;flex-shrink:0}
+ html body .marmito-v10725-bottom-nav .v10725-cook-icon{
+  width:42px!important;height:42px!important;flex:0 0 42px!important;
+  margin-top:0!important;border-width:2px!important;box-sizing:border-box!important;
+ }
+ html body .marmito-v10725-bottom-nav .v10725-cook-icon svg{width:24px!important;height:24px!important}
+ /* Keep the same viewport edge for the bar and every full-page surface.
+    Both fixed boxes use the same safe-area inset, including standalone iOS.
+    No fixed-height sheet is allowed to extend underneath the reserved space. */
+ html body :is(#profile-overlay,#v40-favorites-overlay,#history-overlay,#plan-overlay,
+  #shopping-overlay,#about-overlay,#tips-overlay,#contact-overlay,#pricing-overlay,
+  #referral-overlay,#marmito-admin-overlay,#marmito-experience-overlay,
+  #marmito-published-overlay,#marmito-myexp-overlay,#marmito-pantry-overlay,
+  #marmito-v105-overlay,#marmito-batch,#marmito-v114-screen,#marmito-subscription-overlay):is(.open,.visible),
+ html body #marmito-filters-panel.is-open{
+  inset:0 0 var(--marmito-bottom-navigation-height) 0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  box-sizing:border-box!important;
+ }
+ /* Keep the mobile filter's original right-hand placement on wider phones. */
+ html body #marmito-filters-panel.is-open{left:auto!important}
+ html body :is(#profile-overlay,#v40-favorites-overlay,#history-overlay,#about-overlay,
+  #tips-overlay,#contact-overlay,#pricing-overlay,#referral-overlay):is(.open,.visible){
+  background:#f7f6ed!important;
+ }
+ html body :is(#profile-overlay,#v40-favorites-overlay,#history-overlay,#about-overlay,
+  #tips-overlay,#contact-overlay,#pricing-overlay,#referral-overlay)
+  :is(.profile-sheet,.history-sheet,.about-sheet,.tips-sheet,.contact-sheet,.pricing-sheet,.referral-sheet),
+ html body #plan-overlay .plan-sheet,
+ html body #shopping-overlay .shopping-sheet{
+  height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important;
+ }
+ /* These panes already end above navigation: don't reserve it a second time. */
+ html body :is(#profile-overlay,#v40-favorites-overlay,#history-overlay,#about-overlay,
+  #tips-overlay,#contact-overlay,#pricing-overlay,#referral-overlay)
+  :is(.profile-sheet-body,.history-sheet-body,.about-sheet-body,.tips-sheet-body,
+    .contact-sheet-body,.pricing-sheet-body,.referral-sheet-body){
+  padding-bottom:24px!important;min-height:0!important;
+ }
+ html body #shopping-overlay .shopping-sheet{padding-bottom:24px!important}
+ html body .main,html body main.main{padding-bottom:calc(var(--marmito-bottom-navigation-height) + 16px)!important}
+ html body #v54-refresh-button{
+  bottom:calc(var(--marmito-bottom-navigation-height) + 8px)!important;
+  right:12px!important;width:44px!important;height:44px!important;
+ }
+ html body #toast.toast{bottom:calc(var(--marmito-bottom-navigation-height) + 12px)!important}
+ html body #marmito-batch .mb-timerbar{bottom:0!important}
+ /* The drawer covers the viewport; keep its existing high stacking tier. */
+ html body.marmito-drawer-open{--marmito-bottom-navigation-height:0px}
+ html body.marmito-drawer-open .marmito-v23-bottom-nav.marmito-v10725-bottom-nav{display:none!important}
+}
 </style>
 </body>
 </html>
