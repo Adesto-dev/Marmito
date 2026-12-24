@@ -2,7 +2,7 @@
 
 <html lang="fr">
 <head>
-<meta name="marmito-build" content="V107.63">
+<meta name="marmito-build" content="V107.64">
 <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Marmito : Recettes du monde et planificateur de repas</title>
 <meta name="description" content="Découvrez 418 recettes du monde selon votre forfait, des spécialités africaines et antillaises, la cuisine guidée, le plan de repas et le Batch Cooking.">
@@ -26,17 +26,9 @@
 .plan:nth-child(2)::before{content:"";position:absolute;top:-8px;left:26px;width:70px;height:5px;background:#c46b3c;border-radius:20px}
 .feature{min-height:220px;border-radius:26px;box-shadow:0 12px 30px rgba(35,65,44,.05)}
 .feature .symbol{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#edf2e9;font-size:1.65rem}
-.v77-how{background:#163d2b;color:#fff;padding:90px 0}
-.v77-how h2{color:#fff;text-align:left;max-width:650px}
-.v77-how .section-sub{text-align:left;color:#d7e6d9;margin-left:0}
-.v77-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px}
-.v77-step{padding:30px;border-radius:26px;background:#ffffff12;border:1px solid #ffffff30}
-.v77-step-number{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#f4d5ad;color:#24452e;font-weight:800;margin-bottom:22px}
-.v77-step h3{font-size:1.55rem;margin-bottom:12px}
-.v77-step p{color:#d7e6d9;margin:0}
 .cta{padding:85px 0;background:linear-gradient(135deg,#e4ecdd,#faf2e5)}
-@media(max-width:850px){.hero-photo{min-height:370px;border-radius:120px 120px 26px 26px}.v77-steps{grid-template-columns:1fr}}
-@media(max-width:620px){.hero h1{font-size:clamp(2.8rem,11vw,4rem)}.hero-photo{min-height:290px}.section,.v77-how{padding:58px 0}.v77-step{padding:24px}}
+@media(max-width:850px){.hero-photo{min-height:370px;border-radius:120px 120px 26px 26px}}
+@media(max-width:620px){.hero h1{font-size:clamp(2.8rem,11vw,4rem)}.hero-photo{min-height:290px}.section{padding:58px 0}}
 @media(prefers-reduced-motion:reduce){.plan{transition:none}.plan:hover{transform:none}}
 
 </style>
@@ -95,8 +87,6 @@ h1,h2,h3{font-family:var(--m-display)}
 .plan:nth-child(3) .number{color:#f7cf9a}
 .feature{background:var(--m-surface)}
 .feature .symbol{background:var(--m-soft)}
-.v77-how{background:var(--m-green)}
-.v77-step{border-radius:var(--m-card-radius)}
 .cta{background:linear-gradient(135deg,var(--m-soft),var(--m-paper))}
 @media(max-width:620px){
  header .wrap{padding:8px 12px}
@@ -164,15 +154,6 @@ h1,h2,h3{font-family:var(--m-display)}
 <a href="#main" id="skip">Aller au contenu</a>
 <header><div class="wrap"><a aria-label="Marmito accueil" class="brand" href="/landing.html">MARMITO<span>✦</span></a><nav aria-label="Navigation principale"><a class="nav-anchor" data-en="Features" data-fr="Fonctionnalités" href="#fonctionnalites">Fonctionnalités</a><a class="nav-anchor" data-en="Plans" data-fr="Forfaits" href="#forfaits">Forfaits</a><a aria-label="Passer en anglais" class="lang" id="language" href="/landing-en.html" hreflang="en" lang="en">EN</a><a class="btn btn-outline" data-en="Sign in" data-fr="Connexion" href="/auth.html">Connexion</a></nav></div></header>
 <main id="main"><section class="hero"><div class="wrap"><div><div class="eyebrow" data-en="Cooking without borders" data-fr="La cuisine sans frontières">La cuisine sans frontières</div><h1 data-en="Bring the world to your kitchen." data-fr="Le monde se cuisine chez vous.">Le monde se cuisine chez vous.</h1><p class="lead" data-en="Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place." data-fr="Explorez un catalogue de 418 recettes du monde selon votre forfait, cuisinez pas à pas et retrouvez toutes vos idées gourmandes au même endroit.">Explorez un catalogue de 418 recettes du monde selon votre forfait, cuisinez pas à pas et retrouvez toutes vos idées gourmandes au même endroit.</p><div class="hero-actions"><a class="btn btn-primary" data-en="Get started free →" data-fr="Commencer gratuitement →" href="/auth.html?signup=1">Commencer gratuitement →</a><a class="btn btn-outline" data-en="Explore plans" data-fr="Voir les forfaits" href="#forfaits">Voir les forfaits</a></div><p class="small-note" data-en="World recipes · Guided cooking · 7-day meal planning" data-fr="Recettes du monde · Cuisine guidée · Planification sur 7 jours">Recettes du monde · Cuisine guidée · Planification sur 7 jours</p></div><div class="hero-photo"><img alt="Assortiment de plats cuisinés" loading="eager" src="/landing-food.jpg"/><div class="hero-stamp" data-en="Flavors from near and far" data-fr="Des saveurs d'ici et d'ailleurs">Des saveurs d'ici et d'ailleurs</div></div></div></section>
-<section class="v77-how" id="comment-ca-marche"><div class="wrap">
-<div class="eyebrow" data-en="Simple, from the first click to the plate" data-fr="Simple, du premier clic à l'assiette" style="color:#f4d5ad">Simple, du premier clic à l'assiette</div>
-<h2 data-en="Your kitchen, your pace." data-fr="Votre cuisine, votre rythme.">Votre cuisine, votre rythme.</h2>
-<p class="section-sub" data-en="Three steps to turn inspiration into a meal made with joy." data-fr="Trois étapes pour passer de l'inspiration à un repas préparé avec plaisir.">Trois étapes pour passer de l'inspiration à un repas préparé avec plaisir.</p>
-<div class="v77-steps">
-<article class="v77-step"><span class="v77-step-number">01</span><h3 data-en="Find your inspiration" data-fr="Trouvez votre envie">Trouvez votre envie</h3><p data-en="Discover a catalogue of 418 recipes, with access according to your plan." data-fr="Découvrez un catalogue de 418 recettes, avec un accès selon votre forfait.">Découvrez un catalogue de 418 recettes, avec un accès selon votre forfait.</p></article>
-<article class="v77-step"><span class="v77-step-number">02</span><h3 data-en="Cook with confidence" data-fr="Cuisinez avec confiance">Cuisinez avec confiance</h3><p data-en="Follow guided steps with voice and timers." data-fr="Suivez les étapes guidées, avec voix et chronomètres.">Suivez les étapes guidées, avec voix et chronomètres.</p></article>
-<article class="v77-step"><span class="v77-step-number">03</span><h3 data-en="Plan your week" data-fr="Organisez la semaine">Organisez la semaine</h3><p data-en="Prepare your meal plan and shopping list." data-fr="Préparez votre plan de repas et votre liste de courses.">Préparez votre plan de repas et votre liste de courses.</p></article>
-</div></div></section>
 <section class="section" id="fonctionnalites" style="background:#f7f6ed"><div class="wrap">
  <h2>Bien plus que des recettes.</h2><p class="section-sub">Découvrez, planifiez, organisez et cuisinez avec Marmito.</p>
  <div class="m63-feature-grid"><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/recettes-du-monde.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>418 recettes du monde</h3><p>Explorez de nouvelles cultures culinaires.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/plan-repas.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Plan de repas sur 7 jours</h3><p>Organisez vos repas selon vos envies.</p><span class="m63-plan-label">Saveur / Chef</span></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/batch-cooking.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Batch Cooking</h3><p>Préparez plusieurs repas en une séance.</p><span class="m63-plan-label">Saveur / Chef</span></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/liste-courses.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Liste de courses</h3><p>Simplifiez vos achats du quotidien.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/garde-manger.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Garde-manger</h3><p>Organisez vos ingrédients et vos provisions.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/conseils-astuces.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Conseils et astuces</h3><p>Découvrez des astuces pour mieux cuisiner.</p><span class="m63-plan-label">Chef</span></article></div><p class="m63-feature-note">Fonctionnalités et accès aux recettes selon le forfait choisi.</p>
