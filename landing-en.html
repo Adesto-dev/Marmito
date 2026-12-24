@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta name="marmito-build" content="V107.61">
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Marmito: World Recipes and Meal Planner</title>
+<meta name="description" content="Explore 418 world recipes with access by plan, African and Caribbean cuisine, guided cooking, meal planning and batch cooking. Start free.">
+<meta content="#244934" name="theme-color"/><link href="/manifest.json" rel="manifest"/>
+<style>
+:root{--green:#123b2a;--leaf:#28623a;--orange:#c64b1d;--cream:#fffaf4;--ink:#173526;--muted:#57655b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid #e78b43;outline-offset:4px}.wrap{max-width:1200px;margin:auto;padding:0 24px}header{background:#fffdf9;border-bottom:1px solid #e9e5dc;position:sticky;top:0;z-index:5}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:78px;gap:20px}.brand{font-family:Georgia,serif;font-weight:900;font-size:2rem;text-decoration:none;color:var(--green);letter-spacing:-1px}.brand span{color:var(--orange)}nav{display:flex;align-items:center;gap:28px}nav a{text-decoration:none;font-weight:650}nav a:hover{text-decoration:underline}.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;border:2px solid var(--green);border-radius:14px;padding:12px 22px;font-weight:750;text-decoration:none;transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--orange);border-color:var(--orange);color:white}.btn-outline{background:transparent;color:var(--green)}.lang{border:1px solid #c6d2c5;background:white;border-radius:10px;padding:9px 12px;color:var(--green);font-weight:750;cursor:pointer}.hero{background:linear-gradient(125deg,#fff5e7,#f5f3e7);overflow:hidden}.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;min-height:480px;padding-top:50px;padding-bottom:50px}.eyebrow{font-size:.82rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:var(--leaf)}h1,h2,h3{font-family:Georgia,serif;line-height:1.12}h1{font-size:clamp(2.9rem,5.5vw,5.2rem);margin:16px 0 18px;letter-spacing:-.045em}h2{font-size:clamp(2rem,3.6vw,3rem);margin:0 0 14px;text-align:center}h3{font-size:1.5rem;margin:0 0 12px}.lead{font-size:1.2rem;max-width:560px;color:#3b5142;margin:0 0 25px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.small-note{font-size:.93rem;color:var(--muted);margin-top:18px}.hero-photo{position:relative;min-height:370px;border-radius:40px 12px 40px 12px;overflow:hidden;box-shadow:0 18px 55px #193d2730}.hero-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.hero-stamp{position:absolute;left:16px;bottom:18px;background:#fff9e9ed;color:var(--green);padding:13px 20px;border-radius:16px;font-family:Georgia,serif;font-weight:bold;transform:rotate(-3deg);max-width:80%}.section{padding:70px 0}.section-sub{text-align:center;color:var(--muted);max-width:650px;margin:0 auto 32px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.plan{border:1px solid #dbcbb7;border-radius:24px;padding:28px;background:#fff6eb}.plan:nth-child(2){background:#eaf0df}.plan:nth-child(3){background:var(--green);color:white;border-color:var(--green)}.plan .number{font-family:Georgia,serif;font-size:3.3rem;font-weight:800;color:var(--orange);line-height:1.1}.plan:nth-child(3) .number{color:#ff9863}.plan .per{font-size:1rem;font-weight:700}.plan ul{padding-left:20px;line-height:2;margin:20px 0 0}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.feature{background:white;border:1px solid #e8e8dd;padding:24px;border-radius:20px}.feature .symbol{font-size:2rem;margin-bottom:10px}.feature h3{font-size:1.25rem}.feature p{color:var(--muted);margin:0}.cta{background:#e8eddd;padding:58px 0;text-align:center}.cta p{margin:0 auto 24px;max-width:600px}footer{background:var(--green);color:white;padding:30px 0}footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}footer a{color:white}footer p{margin:0}#skip{position:absolute;left:-9999px}#skip:focus{left:12px;top:12px;z-index:10;background:white;padding:8px}@media(max-width:850px){nav{gap:12px}nav .nav-anchor{display:none}.hero .wrap{grid-template-columns:1fr;gap:28px}.hero-photo{min-height:300px}.features{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){header .wrap{padding:10px 16px;min-height:70px}.brand{font-size:1.6rem}.btn{padding:10px 13px;font-size:.9rem}nav{gap:8px}.cards,.features{grid-template-columns:1fr}.hero .wrap{padding-top:35px;padding-bottom:35px}.section{padding:50px 0}h1{font-size:2.8rem}.hero-photo{min-height:260px}}
+
+
+/* Marmito V77 : page d'accueil publique : composition éditoriale */
+.hero{background:radial-gradient(circle at 12% 20%,#f7e8d1 0,transparent 38%),linear-gradient(130deg,#f8f5e9,#e9efe3)}
+.hero .wrap{min-height:610px;gap:clamp(26px,5vw,80px)}
+.hero h1{max-width:720px;font-size:clamp(3.2rem,6vw,6.2rem);line-height:1.02}
+.hero-photo{min-height:490px;border-radius:180px 180px 30px 30px;box-shadow:0 30px 70px rgba(20,60,38,.20)}
+.hero-stamp{left:24px;bottom:26px;transform:none;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.hero-actions .btn{min-height:54px}
+.section{padding:90px 0}
+.section-sub{font-size:1.1rem}
+.plan{position:relative;min-height:310px;box-shadow:0 15px 35px rgba(33,55,34,.06);transition:transform .2s,box-shadow .2s}
+.plan:hover{transform:translateY(-4px);box-shadow:0 20px 45px rgba(33,55,34,.12)}
+.plan:nth-child(2){border:2px solid #64805a}
+.plan:nth-child(2)::before{content:"";position:absolute;top:-8px;left:26px;width:70px;height:5px;background:#c46b3c;border-radius:20px}
+.feature{min-height:220px;border-radius:26px;box-shadow:0 12px 30px rgba(35,65,44,.05)}
+.feature .symbol{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#edf2e9;font-size:1.65rem}
+.v77-how{background:#163d2b;color:#fff;padding:90px 0}
+.v77-how h2{color:#fff;text-align:left;max-width:650px}
+.v77-how .section-sub{text-align:left;color:#d7e6d9;margin-left:0}
+.v77-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px}
+.v77-step{padding:30px;border-radius:26px;background:#ffffff12;border:1px solid #ffffff30}
+.v77-step-number{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#f4d5ad;color:#24452e;font-weight:800;margin-bottom:22px}
+.v77-step h3{font-size:1.55rem;margin-bottom:12px}
+.v77-step p{color:#d7e6d9;margin:0}
+.cta{padding:85px 0;background:linear-gradient(135deg,#e4ecdd,#faf2e5)}
+@media(max-width:850px){.hero-photo{min-height:370px;border-radius:120px 120px 26px 26px}.v77-steps{grid-template-columns:1fr}}
+@media(max-width:620px){.hero h1{font-size:clamp(2.8rem,11vw,4rem)}.hero-photo{min-height:290px}.section,.v77-how{padding:58px 0}.v77-step{padding:24px}}
+@media(prefers-reduced-motion:reduce){.plan{transition:none}.plan:hover{transform:none}}
+
+</style>
+<style>.plan-tarif{font-size:1.06rem;font-weight:800;margin:12px 0 4px;line-height:1.4}.plan:nth-child(3) .plan-tarif{color:#fff1d8}</style><style>.legal-nav{display:flex;flex-wrap:wrap;gap:0 6px}.legal-nav a,footer .wrap>a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}.legal-nav a{font-size:.9rem}.plan-legal-note{text-align:center;color:var(--muted);font-size:.93rem;margin:22px auto 0;max-width:680px}.plan-legal-note a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:650;color:#a9360b}</style>
+<style>header .brand{display:inline-flex;align-items:center;min-height:44px}header .lang{min-width:44px;min-height:44px}</style>
+<style id="marmito-v10759-public-theme">
+
+/* Marmito V107.59: shared public-page palette, based on the app subscription interface. */
+:root{
+  --m-paper:#faf7f0;
+  --m-surface:#fffdf8;
+  --m-green:#244934;
+  --m-green-hover:#19392a;
+  --m-ink:#29452c;
+  --m-muted:#586654;
+  --m-line:#dfe5d7;
+  --m-soft:#eff3e7;
+  --m-accent:#c64b1d;
+  --m-link:#a9360b;
+  --m-radius:12px;
+  --m-card-radius:20px;
+  --m-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --m-display:Georgia,"Times New Roman",serif;
+}
+body{background-color:var(--m-paper);color:var(--m-ink);font-family:var(--m-ui)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ae581d;outline-offset:3px}
+
+header{background:var(--m-surface);border-bottom:1px solid var(--m-line)}
+header .wrap{min-height:72px}
+header .brand{font-family:var(--m-display);font-size:28px;letter-spacing:-1px;color:var(--m-green);min-height:44px}
+header .brand span{color:var(--m-accent)}
+header .lang{font-family:var(--m-ui);font-size:14px;min-width:44px;min-height:44px;border-radius:var(--m-radius);border:1px solid var(--m-line);background:var(--m-surface);color:var(--m-green)}
+header .lang:hover{background:var(--m-soft)}
+footer{background:var(--m-green);color:#fff}
+@media(max-width:620px){
+ header .wrap{min-height:64px;gap:8px}
+ header .brand{font-size:24px}
+}
+
+:root{--green:var(--m-green);--leaf:#355c3c;--orange:var(--m-accent);--cream:var(--m-paper);--ink:var(--m-ink);--muted:var(--m-muted)}
+h1,h2,h3{font-family:var(--m-display)}
+.btn{border-radius:var(--m-radius);min-height:44px;line-height:1.35}
+.btn-primary{background:var(--m-green);border-color:var(--m-green);color:white}
+.btn-primary:hover{background:var(--m-green-hover);border-color:var(--m-green-hover)}
+.btn-outline{border:1px solid #b8c8b6;color:var(--m-green);background:var(--m-surface)}
+.btn-outline:hover{background:var(--m-soft)}
+.hero{background:radial-gradient(ellipse at 14% 18%,#efe8d5,transparent 44%),linear-gradient(135deg,var(--m-paper),#e5ecdd)}
+.hero-stamp{background:var(--m-surface);color:var(--m-green)}
+.lead{color:var(--m-muted)}
+.plan,.feature{border-color:var(--m-line);border-radius:var(--m-card-radius)}
+.plan{background:var(--m-surface)}
+.plan:nth-child(2){background:var(--m-soft);border-color:#819881}
+.plan:nth-child(3){background:var(--m-green);border-color:var(--m-green);color:#fff}
+.plan:nth-child(2)::before{background:var(--m-accent)}
+.plan .number{color:var(--m-green)}
+.plan:nth-child(3) .number{color:#f7cf9a}
+.feature{background:var(--m-surface)}
+.feature .symbol{background:var(--m-soft)}
+.v77-how{background:var(--m-green)}
+.v77-step{border-radius:var(--m-card-radius)}
+.cta{background:linear-gradient(135deg,var(--m-soft),var(--m-paper))}
+@media(max-width:620px){
+ header .wrap{padding:8px 12px}
+ header nav{gap:6px}
+ header nav .btn{padding:8px 10px;font-size:13px}
+ header .lang{padding:8px;flex-shrink:0}
+ .wrap{padding-left:16px;padding-right:16px}
+}
+@media(max-width:360px){
+ header .brand{font-size:21px}
+ header nav .btn{padding:7px 8px;font-size:12px}
+}
+
+</style>
+
+<link rel="canonical" href="https://marmito.ca/landing-en.html">
+<link rel="alternate" hreflang="fr" href="https://marmito.ca/landing.html">
+<link rel="alternate" hreflang="en" href="https://marmito.ca/landing-en.html">
+<link rel="alternate" hreflang="x-default" href="https://marmito.ca/landing.html">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Marmito">
+<meta property="og:title" content="Marmito: World Recipes and Meal Planner">
+<meta property="og:description" content="Explore 418 world recipes with access by plan, African and Caribbean cuisine, guided cooking, meal planning and batch cooking. Start free.">
+<meta property="og:url" content="https://marmito.ca/landing-en.html">
+<meta property="og:locale" content="en_CA">
+<meta property="og:locale:alternate" content="fr_CA">
+<meta property="og:image" content="https://marmito.ca/landing-food.jpg">
+<meta property="og:image:alt" content="Assortment of cooked dishes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marmito: World Recipes and Meal Planner">
+<meta name="twitter:description" content="Explore 418 world recipes with access by plan, African and Caribbean cuisine, guided cooking, meal planning and batch cooking. Start free.">
+<meta name="twitter:image" content="https://marmito.ca/landing-food.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://marmito.ca/#website","url":"https://marmito.ca/","name":"Marmito","inLanguage":["fr","en"]},{"@type":"WebPage","@id":"https://marmito.ca/landing-en.html#webpage","url":"https://marmito.ca/landing-en.html","name":"Marmito: World Recipes and Meal Planner","description":"Explore 418 world recipes with access by plan, African and Caribbean cuisine, guided cooking, meal planning and batch cooking. Start free.","inLanguage":"en","isPartOf":{"@id":"https://marmito.ca/#website"}}]}</script>
+<style>header a.lang{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}</style>
+</head>
+<body>
+<a href="#main" id="skip">Skip to content</a>
+<header><div class="wrap"><a aria-label="Marmito home" class="brand" href="/landing-en.html">MARMITO<span>✦</span></a><nav aria-label="Main navigation"><a class="nav-anchor" data-en="Features" data-fr="Fonctionnalités" href="#fonctionnalites">Features</a><a class="nav-anchor" data-en="Plans" data-fr="Forfaits" href="#forfaits">Plans</a><a aria-label="Switch to French" class="lang" id="language" href="/landing.html" hreflang="fr" lang="fr">FR</a><a class="btn btn-outline" data-en="Sign in" data-fr="Connexion" href="/auth.html">Sign in</a></nav></div></header>
+<main id="main"><section class="hero"><div class="wrap"><div><div class="eyebrow" data-en="Cooking without borders" data-fr="La cuisine sans frontières">Cooking without borders</div><h1 data-en="Bring the world to your kitchen." data-fr="Le monde se cuisine chez vous.">Bring the world to your kitchen.</h1><p class="lead" data-en="Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place." data-fr="Explorez un catalogue de 418 recettes du monde selon votre forfait, cuisinez pas à pas et retrouvez toutes vos idées gourmandes au même endroit.">Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place.</p><div class="hero-actions"><a class="btn btn-primary" data-en="Get started free →" data-fr="Commencer gratuitement →" href="/auth.html?signup=1">Get started free →</a><a class="btn btn-outline" data-en="Explore plans" data-fr="Voir les forfaits" href="#forfaits">Explore plans</a></div><p class="small-note" data-en="World recipes · Guided cooking · 7-day meal planning" data-fr="Recettes du monde · Cuisine guidée · Planification sur 7 jours">World recipes · Guided cooking · 7-day meal planning</p></div><div class="hero-photo"><img alt="Assortment of cooked dishes" loading="eager" src="/landing-food.jpg"/><div class="hero-stamp" data-en="Flavors from near and far" data-fr="Des saveurs d'ici et d'ailleurs">Flavors from near and far</div></div></div></section>
+<section class="v77-how" id="comment-ca-marche"><div class="wrap">
+<div class="eyebrow" data-en="Simple, from the first click to the plate" data-fr="Simple, du premier clic à l'assiette" style="color:#f4d5ad">Simple, from the first click to the plate</div>
+<h2 data-en="Your kitchen, your pace." data-fr="Votre cuisine, votre rythme.">Your kitchen, your pace.</h2>
+<p class="section-sub" data-en="Three steps to turn inspiration into a meal made with joy." data-fr="Trois étapes pour passer de l'inspiration à un repas préparé avec plaisir.">Three steps to turn inspiration into a meal made with joy.</p>
+<div class="v77-steps">
+<article class="v77-step"><span class="v77-step-number">01</span><h3 data-en="Find your inspiration" data-fr="Trouvez votre envie">Find your inspiration</h3><p data-en="Discover a catalogue of 418 recipes, with access according to your plan." data-fr="Découvrez un catalogue de 418 recettes, avec un accès selon votre forfait.">Discover a catalogue of 418 recipes, with access according to your plan.</p></article>
+<article class="v77-step"><span class="v77-step-number">02</span><h3 data-en="Cook with confidence" data-fr="Cuisinez avec confiance">Cook with confidence</h3><p data-en="Follow guided steps with voice and timers." data-fr="Suivez les étapes guidées, avec voix et chronomètres.">Follow guided steps with voice and timers.</p></article>
+<article class="v77-step"><span class="v77-step-number">03</span><h3 data-en="Plan your week" data-fr="Organisez la semaine">Plan your week</h3><p data-en="Prepare your meal plan and shopping list." data-fr="Préparez votre plan de repas et votre liste de courses.">Prepare your meal plan and shopping list.</p></article>
+</div></div></section>
+<section class="section" id="forfaits"><div class="wrap"><h2 data-en="Find your plan" data-fr="Choisissez votre forfait">Find your plan</h2><p class="section-sub" data-en="Three plans to discover meal ideas and organize your cooking." data-fr="Trois forfaits pour trouver des idées et organiser vos repas.">Three plans to discover meal ideas and organize your cooking.</p><div class="cards"><article class="plan"><h3 data-en="Free" data-fr="Gratuit">Free</h3><div class="number">20 <span class="per" data-en="recipes/month" data-fr="recettes/mois">recipes/month</span></div><p class="plan-tarif" data-en="Free" data-fr="Gratuit">Free</p><ul><li data-en="20 recipes/month" data-fr="20 recettes/mois">20 recipes/month</li><li data-en="Basic search and filters" data-fr="Recherche et filtres de base">Basic search and filters</li><li data-en="Guided cooking" data-fr="Cuisine guidée">Guided cooking</li><li data-en="Favorites and history" data-fr="Favoris et historique">Favorites and history</li><li data-en="Shopping list: 3 recipes" data-fr="Liste de courses : 3 recettes">Shopping list: 3 recipes</li></ul></article><article class="plan"><h3 data-en="Saveur" data-fr="Saveur">Saveur</h3><div class="number">180 <span class="per" data-en="recipes/month" data-fr="recettes/mois">recipes/month</span></div><p class="plan-tarif" data-en="$3.99 first month · then $5.99/month" data-fr="3,99 $ le 1er mois · puis 5,99 $/mois">$3.99 first month · then $5.99/month</p><ul><li data-en="180 recipes/month" data-fr="180 recettes/mois">180 recipes/month</li><li data-en="Advanced search and filters" data-fr="Recherche et filtres avancés">Advanced search and filters</li><li data-en="Guided cooking" data-fr="Cuisine guidée">Guided cooking</li><li data-en="Favorites and history" data-fr="Favoris et historique">Favorites and history</li><li data-en="Shopping list: 20 recipes" data-fr="Liste de courses : 20 recettes">Shopping list: 20 recipes</li><li data-en="Weekly Marmito menu" data-fr="Menu hebdomadaire Marmito">Weekly Marmito menu</li><li data-en="7-day meal plan" data-fr="Plan de repas sur 7 jours">7-day meal plan</li><li data-en="12 personalized plans/month" data-fr="12 plannings personnalisés/mois">12 personalized plans/month</li><li data-en="12 Batch Cooking sessions/month" data-fr="12 séances Batch Cooking/mois">12 Batch Cooking sessions/month</li></ul></article><article class="plan"><h3 data-en="Chef" data-fr="Chef">Chef</h3><div class="number">418 <span class="per" data-en="accessible recipes" data-fr="recettes accessibles">accessible recipes</span></div><p class="plan-tarif" data-en="$6.99 first month · then $10.99/month" data-fr="6,99 $ le 1er mois · puis 10,99 $/mois">$6.99 first month · then $10.99/month</p><ul><li data-en="418 recipes" data-fr="418 recettes">418 recipes</li><li data-en="Advanced search and filters" data-fr="Recherche et filtres avancés">Advanced search and filters</li><li data-en="Guided cooking" data-fr="Cuisine guidée">Guided cooking</li><li data-en="Favorites and history" data-fr="Favoris et historique">Favorites and history</li><li data-en="Unlimited shopping list" data-fr="Liste de courses illimitée">Unlimited shopping list</li><li data-en="Weekly Marmito menu" data-fr="Menu hebdomadaire Marmito">Weekly Marmito menu</li><li data-en="7-day meal plan" data-fr="Plan de repas sur 7 jours">7-day meal plan</li><li data-en="Unlimited plans + duplication" data-fr="Plannings illimités + duplication">Unlimited plans + duplication</li><li data-en="Unlimited Batch Cooking" data-fr="Batch Cooking illimité">Unlimited Batch Cooking</li><li data-en="Exclusive tips and advice" data-fr="Conseils et astuces exclusifs">Exclusive tips and advice</li></ul></article></div><p class="plan-legal-note"><span data-en="Prices in Canadian dollars. Monthly paid subscriptions automatically renew each month until cancelled. Cancel anytime. Details:" data-fr="Prix en dollars canadiens. Les abonnements payants sont mensuels et se renouvellent automatiquement chaque mois jusqu’à résiliation. Résiliation possible à tout moment. Détails :">Prices in Canadian dollars. Monthly paid subscriptions automatically renew each month until cancelled. Cancel anytime. Details:</span> <a data-en="Sales and subscriptions" data-fr="Vente et abonnement" href="/legal.html?lang=en&amp;from=landing#vente">Sales and subscriptions</a></p></div></section>
+<section class="section" id="fonctionnalites" style="background:#f7f6ed"><div class="wrap"><h2 data-en="Everything for joyful cooking" data-fr="Tout pour cuisiner avec plaisir">Everything for joyful cooking</h2><p class="section-sub" data-en="From inspiration to the plate, Marmito is with you." data-fr="De l'inspiration à l'assiette, Marmito vous accompagne.">From inspiration to the plate, Marmito is with you.</p><div class="features"><article class="feature"><div aria-hidden="true" class="symbol">◈</div><h3 data-en="World recipes" data-fr="Recettes du monde">World recipes</h3><p data-en="Explore African, Caribbean and international cuisines." data-fr="Explorez des cuisines africaines, antillaises et internationales.">Explore African, Caribbean and international cuisines.</p></article><article class="feature"><div aria-hidden="true" class="symbol">◉</div><h3 data-en="Guided cooking" data-fr="Cuisine guidée">Guided cooking</h3><p data-en="Follow steps with voice guidance and timers." data-fr="Suivez les étapes avec la voix et les chronos.">Follow steps with voice guidance and timers.</p></article><article class="feature"><div class="symbol">♡</div><h3 data-en="Favorites and history" data-fr="Favoris et historique">Favorites and history</h3><p data-en="Easily revisit your favorite recipes." data-fr="Retrouvez facilement vos recettes préférées.">Easily revisit your favorite recipes.</p></article><article class="feature"><div class="symbol">📅</div><h3 data-en="Meal plan and shopping" data-fr="Plan et courses">Meal plan and shopping</h3><p data-en="Plan your week and shopping list." data-fr="Préparez votre semaine et votre liste de courses.">Plan your week and shopping list.</p></article></div></div></section>
+<section class="cta"><div class="wrap"><h2 data-en="Let's cook with Marmito!" data-fr="À table avec Marmito !">Let's cook with Marmito!</h2><p data-en="Start free and discover new flavors at your own pace." data-fr="Commencez gratuitement et découvrez de nouvelles saveurs à votre rythme.">Start free and discover new flavors at your own pace.</p><a class="btn btn-primary" data-en="Create my account →" data-fr="Créer mon compte →" href="/auth.html?signup=1">Create my account →</a></div></section></main>
+<footer><div class="wrap"><p>© <span id="year">2026</span> Marmito</p><nav class="legal-nav" aria-label="Legal information"><a data-en="Terms of use" data-fr="Conditions d'utilisation" href="/legal.html?lang=en&amp;from=landing#conditions">Terms of use</a><a data-en="Sales and subscriptions" data-fr="Vente et abonnement" href="/legal.html?lang=en&amp;from=landing#vente">Sales and subscriptions</a><a data-en="Privacy" data-fr="Confidentialité" href="/legal.html?lang=en&amp;from=landing#confidentialite">Privacy</a><a data-en="Refunds" data-fr="Remboursements" href="/legal.html?lang=en&amp;from=landing#remboursements">Refunds</a><a data-en="Legal information" data-fr="Informations légales" href="/legal.html?lang=en&amp;from=landing">Legal information</a></nav><a data-en="Go to my account" data-fr="Accéder à mon compte" href="/auth.html">Go to my account</a></div></footer>
+<script>
+// The language is tied to the public URL so both versions are crawlable without JavaScript.
+(function () {
+  const lang = "en";
+  const url = new URL(location.href);
+  const requestedLang = url.searchParams.get('lang');
+  // Support existing links from auth, legal and previously shared URLs.
+  if (requestedLang === 'fr' || requestedLang === 'en') {
+    url.searchParams.delete('lang');
+    const target = requestedLang === 'en' ? '/landing-en.html' : '/landing.html';
+    if (requestedLang !== lang) {
+      url.pathname = target;
+      location.replace(url.href);
+      return;
+    }
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+  try { localStorage.setItem('marmito-landing-lang', lang); } catch (e) {}
+  document.getElementById('year').textContent = new Date().getFullYear();
+  // Keep campaign parameters across a language switch without changing the canonical URL.
+  const switchLink = document.getElementById('language');
+  const alternate = new URL(switchLink.href, location.href);
+  alternate.search = url.search;
+  alternate.hash = url.hash;
+  switchLink.href = alternate.pathname + alternate.search + alternate.hash;
+})();
+</script>
+</body></html>
