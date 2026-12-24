@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="marmito-build" content="V107.58-prelim">
+<meta name="marmito-build" content="V107.59-prelim">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informations légales | Marmito</title>
@@ -58,6 +58,52 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
   nav.toc ol{grid-template-columns:1fr}
   section.doc{padding:16px 14px 8px;border-radius:14px}
 }
+</style>
+<meta name="theme-color" content="#244934">
+<style id="marmito-v10759-public-theme">
+
+/* Marmito V107.59: shared public-page palette, based on the app subscription interface. */
+:root{
+  --m-paper:#faf7f0;
+  --m-surface:#fffdf8;
+  --m-green:#244934;
+  --m-green-hover:#19392a;
+  --m-ink:#29452c;
+  --m-muted:#586654;
+  --m-line:#dfe5d7;
+  --m-soft:#eff3e7;
+  --m-accent:#c64b1d;
+  --m-link:#a9360b;
+  --m-radius:12px;
+  --m-card-radius:20px;
+  --m-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --m-display:Georgia,"Times New Roman",serif;
+}
+body{background-color:var(--m-paper);color:var(--m-ink);font-family:var(--m-ui)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ae581d;outline-offset:3px}
+
+header{background:var(--m-surface);border-bottom:1px solid var(--m-line)}
+header .wrap{min-height:72px}
+header .brand{font-family:var(--m-display);font-size:28px;letter-spacing:-1px;color:var(--m-green);min-height:44px}
+header .brand span{color:var(--m-accent)}
+header .lang{font-family:var(--m-ui);font-size:14px;min-width:44px;min-height:44px;border-radius:var(--m-radius);border:1px solid var(--m-line);background:var(--m-surface);color:var(--m-green)}
+header .lang:hover{background:var(--m-soft)}
+footer{background:var(--m-green);color:#fff}
+@media(max-width:620px){
+ header .wrap{min-height:64px;gap:8px}
+ header .brand{font-size:24px}
+}
+
+:root{--green:var(--m-green);--leaf:#355c3c;--orange:var(--m-accent);--orange-dark:var(--m-link);--cream:var(--m-paper);--ink:var(--m-ink);--muted:var(--m-muted);--line:var(--m-line);--card:var(--m-surface);--soft:var(--m-soft)}
+h1,h2,h3{font-family:var(--m-display)}
+.back{border:1px solid #b8c8b6;border-radius:var(--m-radius);background:var(--m-surface);font-size:14px}
+.back:hover{background:var(--m-soft)}
+nav.toc{border-radius:var(--m-card-radius)}
+nav.toc a:hover{background:#e2ebdc}
+section.doc{background:var(--m-surface);border-radius:var(--m-card-radius)}
+section.doc:target{border-color:#819881;box-shadow:0 0 0 2px #355c3c12}
+@media(max-width:620px){section.doc{border-radius:16px}.back{padding:0 10px}.top-actions{gap:8px}}
+
 </style>
 </head>
 <body>
