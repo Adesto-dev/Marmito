@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="marmito-build" content="V107.61">
+<meta name="marmito-build" content="V107.65">
 <meta name="marmito-legal-version" content="marmito-2026-12-23-v1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marmito : Connexion</title>
 <meta name="robots" content="noindex,follow">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
@@ -205,16 +206,17 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
 @media(max-width:480px){body{padding:18px 14px}.auth-logo{font-size:24px}.card{padding:22px 20px}}
 
 </style>
+<style>.tabs button{background:transparent;border:0;border-bottom:2.5px solid transparent;font:inherit}.tabs button.active{border-bottom-color:var(--m-green);font-weight:600}.auth-language{display:flex;justify-content:center;gap:8px;margin:12px 0 0}.auth-language a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--m-green);font-weight:700}.auth-language a[aria-current="true"]{text-decoration:none}</style>
 </head>
 <body>
 
-<div class="auth-logo" aria-label="Marmito">MARMITO<span aria-hidden="true">✦</span></div>
+<h1 class="auth-logo" aria-label="Marmito">MARMITO<span aria-hidden="true">✦</span></h1>
 <p class="tagline">Cuisines du monde, une recette à la fois</p>
 
 <div class="card">
   <div class="tabs">
-    <div class="tab active" onclick="switchTab('login')">Connexion</div>
-    <div class="tab" onclick="switchTab('signup')">Inscription</div>
+    <button type="button" class="tab active" onclick="switchTab('login')">Connexion</button>
+    <button type="button" class="tab" onclick="switchTab('signup')">Inscription</button>
   </div>
 
   <div id="msg" class="msg" role="status" aria-live="polite"></div>
@@ -234,11 +236,11 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
 
   <div id="login-form">
     <div class="field">
-      <label>Adresse courriel</label>
+      <label for="login-email">Adresse courriel</label>
       <input type="email" id="login-email" placeholder="vous@exemple.com" autocomplete="email">
     </div>
     <div class="field">
-      <label>Mot de passe</label>
+      <label for="login-pass">Mot de passe</label>
       <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
     </div>
     <button class="btn-primary" id="btn-login" onclick="doLogin()">Se connecter</button>
@@ -268,11 +270,11 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
 
   <div id="signup-form" style="display:none">
     <div class="field">
-      <label>Adresse courriel</label>
+      <label for="signup-email">Adresse courriel</label>
       <input type="email" id="signup-email" placeholder="vous@exemple.com" autocomplete="email">
     </div>
     <div class="field">
-      <label>Mot de passe (8 caractères min.)</label>
+      <label for="signup-pass">Mot de passe (8 caractères min.)</label>
       <input type="password" id="signup-pass" placeholder="••••••••" autocomplete="new-password">
     </div>
 
@@ -300,7 +302,57 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
   <a href="/legal.html?lang=fr&amp;from=auth" target="_blank" rel="noopener">Informations légales</a>
 </nav>
 
+<nav class="auth-language" aria-label="Language / Langue"><a id="auth-lang-fr" href="?lang=fr" lang="fr">FR</a><a id="auth-lang-en" href="?lang=en" lang="en">EN</a></nav>
 <script>
+const authTranslations = {"Cuisines du monde, une recette à la fois": "World cuisines, one recipe at a time", "Connexion": "Sign in", "Inscription": "Sign up", "Conditions d’utilisation": "Terms of use", "J’ai lu et j’accepte les": "I have read and accept the", "conditions d’utilisation": "terms of use", "et je prends connaissance de la": "and acknowledge the", "politique de confidentialité": "privacy policy", "Accepter et continuer": "Accept and continue", "Réessayer": "Try again", "Informations légales": "Legal information", "Contacter Marmito": "Contact Marmito", "Se déconnecter": "Sign out", "Adresse courriel": "Email address", "vous@exemple.com": "you@example.com", "Mot de passe": "Password", "Se connecter": "Sign in", "Mot de passe oublié ?": "Forgot your password?", "Adresse courriel de votre compte": "Your account email address", "Envoyer le lien de réinitialisation": "Send password reset link", "Retour à la connexion": "Back to sign in", "Nouveau mot de passe (8 caractères minimum)": "New password (at least 8 characters)", "Confirmer le nouveau mot de passe": "Confirm new password", "Enregistrer le nouveau mot de passe": "Save new password", "Mot de passe (8 caractères min.)": "Password (at least 8 characters)", "Créer mon compte": "Create my account", "ou": "or", "Continuer avec Google": "Continue with Google", "Consultez les conditions d’utilisation et la politique de confidentialité. Leur prise de connaissance et l’acceptation des conditions d’utilisation sont demandées lorsque la version est activée.": "Read the terms of use and privacy policy. You will be asked to acknowledge the privacy policy and accept the terms of use when the version is active.", "Conditions d'utilisation": "Terms of use", "Confidentialité": "Privacy", "Remboursements": "Refunds", "Vérification des conditions d’utilisation…": "Checking the terms of use…", "La version juridique en vigueur n’est pas disponible sur cette page. Réessayez plus tard ou contactez Marmito.": "The current legal version is not available on this page. Try again later or contact Marmito.", "Pour continuer, acceptez les conditions d’utilisation et prenez connaissance de la politique de confidentialité. Cette acceptation ne souscrit pas à un abonnement payant.": "To continue, accept the terms of use and acknowledge the privacy policy. This acceptance does not start a paid subscription.", "Impossible de vérifier les conditions pour le moment. Réessayez.": "Unable to check the terms right now. Please try again.", "Impossible de vérifier la session. Réessayez.": "Unable to verify the session. Please try again.", "Cochez la case pour accepter les conditions.": "Check the box to accept the terms.", "Impossible d’enregistrer l’acceptation. Réessayez : si nécessaire, vous devrez cocher de nouveau la case.": "Unable to save your acceptance. Try again; you may need to check the box again.", "Impossible de vous déconnecter. Réessayez.": "Unable to sign out. Please try again.", "Connexion Google non finalisée : ": "Google sign-in could not be completed: ", "Lien de réinitialisation invalide ou expiré. Demandez un nouveau lien.": "Invalid or expired reset link. Request a new link.", "Google a refusé la connexion. Réessayez.": "Google declined sign-in. Please try again.", "Connexion Google en cours...": "Signing in with Google...", "réponse Google incomplète. Réessayez.": "Incomplete Google response. Please try again.", "session non créée après le retour Google. Réessayez.": "No session was created after Google sign-in. Please try again.", "Lien de réinitialisation expiré ou non reconnu. Demandez un nouveau lien.": "Expired or unrecognized reset link. Request a new link.", "impossible de créer la session. Réessayez.": "unable to create a session. Please try again.", "Choisissez votre nouveau mot de passe.": "Choose your new password.", "Indiquez votre adresse courriel.": "Enter your email address.", "Envoi...": "Sending...", "Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé. Vérifiez aussi les courriels indésirables.": "If this address matches an account, a reset link will be sent. Check your spam folder too.", "Impossible d’envoyer le lien pour le moment. Réessayez.": "Unable to send the link right now. Please try again.", "Le mot de passe doit contenir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Les deux mots de passe ne correspondent pas.": "The passwords do not match.", "Enregistrement...": "Saving...", "Réinitialisation impossible ou lien expiré. Demandez un nouveau lien.": "Unable to reset your password or the link has expired. Request a new link.", "Remplissez tous les champs.": "Complete all fields.", "Connexion...": "Signing in...", "Connexion impossible.": "Unable to sign in.", "Le mot de passe doit avoir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Creation...": "Creating account...", "Compte créé ! Vérifiez votre courriel pour confirmer.": "Account created! Check your email to confirm.", "Adresse ou mot de passe incorrect.": "Incorrect email address or password.", "Confirmez votre adresse courriel avant de vous connecter.": "Confirm your email address before signing in.", "Trop de tentatives. Réessayez plus tard.": "Too many attempts. Try again later.", "Impossible de créer le compte. Vérifiez vos renseignements et réessayez.": "Unable to create the account. Check your details and try again.", "Impossible de vous connecter avec Google. Réessayez.": "Unable to sign in with Google. Try again.", "Votre adresse courriel semble invalide.": "Your email address appears to be invalid.", "Connexion impossible. Réessayez.": "Unable to sign in. Please try again."};
+const authParams = new URLSearchParams(location.search);
+let authLang = 'fr';
+try {
+  const requested = authParams.get('lang');
+  const saved = localStorage.getItem('marmito-lang') || localStorage.getItem('marmito-landing-lang');
+  authLang = ['fr','en'].includes(requested) ? requested : (saved === 'en' ? 'en' : 'fr');
+  localStorage.setItem('marmito-lang',authLang);
+} catch(e) { if(authParams.get('lang')==='en') authLang='en'; }
+const authT = text => authLang==='en' ? (authTranslations[text] || text) : text;
+function localizeAuthPage(){
+  document.documentElement.lang=authLang;
+  document.title=authLang==='en'?'Marmito: Sign in':'Marmito : Connexion';
+  // Text nodes preserve the consent links, Google icon and field controls.
+  if(authLang==='en'){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    for(let node=walker.nextNode();node;node=walker.nextNode()){
+      if(node.parentElement.closest('script,style,svg')) continue;
+      const key=node.nodeValue.trim();
+      if(Object.prototype.hasOwnProperty.call(authTranslations,key))node.nodeValue=node.nodeValue.replace(key,authT(key));
+    }
+    document.querySelectorAll('[placeholder]').forEach(el=>el.placeholder=authT(el.placeholder));
+    document.querySelector('.legal-links').setAttribute('aria-label','Legal information');
+  }
+  document.querySelectorAll('a[href^="/legal.html"]').forEach(el=>{
+    const url=new URL(el.href,location.origin);
+    url.searchParams.set('lang',authLang);
+    el.href=url.pathname+url.search+url.hash;
+  });
+  for(const lang of ['fr','en']){
+    const el=document.getElementById('auth-lang-'+lang);
+    const url=new URL(location.href);
+    url.hash='';
+    for(const key of ['access_token','refresh_token','token','code','error','error_description'])url.searchParams.delete(key);
+    url.searchParams.set('lang',lang);
+    el.href=url.pathname+url.search;
+    if(lang===authLang)el.setAttribute('aria-current','true');
+  }
+}
+localizeAuthPage();
+function authError(error,fallback){
+  const code=String(error?.code||'');
+  const message=String(error?.message||'').toLowerCase();
+  if(code==='invalid_credentials'||message.includes('invalid login credentials'))return 'Adresse ou mot de passe incorrect.';
+  if(code==='email_not_confirmed'||message.includes('email not confirmed'))return 'Confirmez votre adresse courriel avant de vous connecter.';
+  if(code==='over_request_rate_limit'||code==='over_email_send_rate_limit'||error?.status===429)return 'Trop de tentatives. Réessayez plus tard.';
+  if(code==='email_address_invalid'||code==='validation_failed'&&message.includes('email'))return 'Votre adresse courriel semble invalide.';
+  return fallback;
+}
 const SUPABASE_URL = 'https://osfhpzgfqpbzyrbjkajk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_HAduBBuXWYfdKvOnfZ7X-Q_liL5Xj7h';
 // V107.31 OAuth 4 : retour implicite traité explicitement, une seule fois.
@@ -342,7 +394,7 @@ function legalShow(message, {pending=null,retry=false,busy=false}={}) {
   }
   document.querySelector('.tabs').style.display='none';
   legalEl('legal-gate').hidden=false;
-  legalEl('legal-gate-message').textContent=message;
+  legalEl('legal-gate-message').textContent=authT(message);
   legalEl('legal-gate-agreement').hidden=!pending;
   legalEl('legal-gate-check').checked=false;
   legalEl('legal-gate-accept').hidden=!pending;
@@ -452,13 +504,13 @@ async function cancelLegalGate() {
     const {error}=await sb.auth.signOut({scope:'local'});
     if(error) throw error;
     try { sessionStorage.removeItem(LEGAL_RETURN_KEY); } catch(e) {}
-    window.location.replace('/landing.html');
+    window.location.replace(authLang==='en'?'/landing-en.html':'/landing.html');
   } catch(e) {
     legalShow('Impossible de vous déconnecter. Réessayez.',{retry:true});
   } finally { legalSubmitting=false; }
 }
 function oauthFailure(message) {
-  showMsg('Connexion Google non finalisée : ' + message, 'error');
+  showMsg(authT('Connexion Google non finalisée : ') + authT(message), 'error');
 }
 async function finishAuthReturn() {
   // Les jetons ne doivent pas rester dans l'historique ni dans l'URL visible.
@@ -524,7 +576,7 @@ function switchTab(tab){
 
 function showMsg(text,type){
   const el=document.getElementById('msg');
-  el.textContent=text;el.className='msg '+type;
+  el.textContent=authT(text);el.className='msg '+type;
 }
 function clearMsg(){
   const el=document.getElementById('msg');
@@ -540,6 +592,8 @@ function showRecoveryForm(){
   clearMsg();
 }
 function showNewPasswordForm(){
+  document.querySelector('.auth-language').hidden=true;
+  document.querySelector('.auth-language').style.display='none';
   passwordRecoveryActive=true;
   legalCheckEpoch++;
   recoveryResumeSession=null;
@@ -559,7 +613,7 @@ async function sendPasswordReset(){
   const email=document.getElementById('recovery-email').value.trim();
   if(!email){showMsg('Indiquez votre adresse courriel.','error');return;}
   const btn=document.getElementById('btn-recovery');
-  btn.disabled=true;btn.textContent='Envoi...';
+  btn.disabled=true;btn.textContent=authT("Envoi...");
   try {
     const {error}=await sb.auth.resetPasswordForEmail(email,{
       redirectTo:window.location.origin+'/auth.html?mode=reset'
@@ -569,7 +623,7 @@ async function sendPasswordReset(){
   } catch(e) {
     showMsg('Impossible d’envoyer le lien pour le moment. Réessayez.','error');
   } finally {
-    btn.disabled=false;btn.textContent='Envoyer le lien de réinitialisation';
+    btn.disabled=false;btn.textContent=authT("Envoyer le lien de réinitialisation");
   }
 }
 async function saveNewPassword(){
@@ -578,7 +632,7 @@ async function saveNewPassword(){
   if(password.length<8){showMsg('Le mot de passe doit contenir au moins 8 caractères.','error');return;}
   if(password!==confirmation){showMsg('Les deux mots de passe ne correspondent pas.','error');return;}
   const btn=document.getElementById('btn-new-password');
-  btn.disabled=true;btn.textContent='Enregistrement...';
+  btn.disabled=true;btn.textContent=authT("Enregistrement...");
   try {
     const {data,error:sessionError}=await sb.auth.getSession();
     if(sessionError || !data?.session) throw new Error('no recovery session');
@@ -591,7 +645,7 @@ async function saveNewPassword(){
     else await goToAppOnce(data.session,true);
   } catch(e) {
     showMsg('Réinitialisation impossible ou lien expiré. Demandez un nouveau lien.','error');
-    btn.disabled=false;btn.textContent='Enregistrer le nouveau mot de passe';
+    btn.disabled=false;btn.textContent=authT("Enregistrer le nouveau mot de passe");
   }
 }
 
@@ -600,13 +654,13 @@ async function doLogin(){
   const pass=document.getElementById('login-pass').value;
   if(!email||!pass){showMsg('Remplissez tous les champs.','error');return;}
   const btn=document.getElementById('btn-login');
-  btn.disabled=true;btn.textContent='Connexion...';
+  btn.disabled=true;btn.textContent=authT("Connexion...");
   try {
     const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
     if(error) throw error;
     if(!data?.session) throw new Error('Session non créée');
     await goToAppOnce(data.session);
-  } catch(e) { showMsg(e.message||'Connexion impossible.','error');btn.disabled=false;btn.textContent='Se connecter'; }
+  } catch(e) { showMsg(authError(e,'Connexion impossible. Réessayez.'),'error');btn.disabled=false;btn.textContent=authT("Se connecter"); }
 }
 
 async function doSignup(){
@@ -615,7 +669,7 @@ async function doSignup(){
   if(!email||!pass){showMsg('Remplissez tous les champs.','error');return;}
   if(pass.length<8){showMsg('Le mot de passe doit avoir au moins 8 caractères.','error');return;}
   const btn=document.getElementById('btn-signup');
-  btn.disabled=true;btn.textContent='Creation...';
+  btn.disabled=true;btn.textContent=authT("Creation...");
   // V61 : transmettre le code en métadonnées, en plus du stockage local.
   // La validation et l'association définitive restent du ressort de la RPC Supabase.
   let referralCode = null;
@@ -624,7 +678,7 @@ async function doSignup(){
   // Aucun consentement n’est inventé dans les métadonnées du compte.
   const signupOptions = referralCode ? { data: { marmito_referral_code: referralCode } } : {};
   const{data,error}=await sb.auth.signUp({email,password:pass,options:signupOptions});
-  if(error){showMsg(error.message,'error');btn.disabled=false;btn.textContent='Créer mon compte';}
+  if(error){showMsg(authError(error,'Impossible de créer le compte. Vérifiez vos renseignements et réessayez.'),'error');btn.disabled=false;btn.textContent=authT("Créer mon compte");}
   else if(data?.session) await goToAppOnce(data.session);
   else showMsg('Compte créé ! Vérifiez votre courriel pour confirmer.','success');
 }
@@ -636,7 +690,7 @@ async function doGoogle(){
     provider:'google',
     options:{redirectTo:window.location.origin+'/auth.html',queryParams:{prompt:'select_account'}}
   });
-  if(error)showMsg(error.message,'error');
+  if(error)showMsg(authError(error,'Impossible de vous connecter avec Google. Réessayez.'),'error');
 }
 
 document.addEventListener('keydown',e=>{
