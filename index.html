@@ -2,14 +2,14 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.62">
+<meta name="marmito-build" content="V107.65">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
 <meta content="Découvre 418 recettes du monde entier. Japonaise, Italienne, Mexicaine, Antilles, Afrique, Maghreb et plus, avec les quantités et un chrono intégré. Gratuit." name="description"/>
-<meta content="index, follow" name="robots"/>
+<meta content="noindex, follow" name="robots"/>
 <meta content="kLyMC1fyFzjpTg4H0h26HL2rCfn3QQM__gxJg6Kd4yo" name="google-site-verification"/>
-<link href="https://marmito.ca/" rel="canonical"/>
+<link href="/icons/icon-192.png" rel="icon" type="image/png"/>
 <!-- Open Graph -->
 <meta content="website" property="og:type"/>
 <meta content="fr_CA" property="og:locale">
@@ -53,8 +53,7 @@
     },
     "author": {
       "@type": "Organization",
-      "name": "Marmito",
-      "email": "collabanty@gmail.com"
+      "name": "Marmito"
     }
   }
   </script>
@@ -3123,7 +3122,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
         session = retry.data?.session;
       }
       if (!session) {
-        window.location.replace('/landing.html');
+        window.location.replace(currentLang==='en'?'/landing-en.html':'/landing.html');
         return;
       }
       // Brouillon V107.52 : vérifier le statut juridique avant le chargement du compte.
