@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.57-prelim">
+<meta name="marmito-build" content="V107.62">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -2525,18 +2525,18 @@ document.addEventListener('DOMContentLoaded',function(){
 <main class="main"><section class="v31-hero"><div class="v31-intro"><div class="v31-eyebrow">MARMITO  ·  CUISINE DU MONDE</div><div class="tagline">
 <h1 data-i18n="tagline-h1">Qu’est-ce qu’on cuisine ce soir ?</h1>
 <p data-i18n="tagline-p">Choisis ta cuisine et prépare tes plats avec le chrono intégré.</p>
-</div></div><div class="daily-card" id="daily-card" onclick="openDailyRecipe()">
+</div></div></section><div class="v31-section-head"><h2>Explorez les saveurs</h2><p>Trouvez votre prochaine inspiration culinaire.</p></div><div class="v31-workspace"><section class="v31-discovery"><div class="search-wrap">
+<span class="search-icon">🔍</span>
+<input autocomplete="off" autocorrect="off" class="search-input" id="recipe-search" onblur="setTimeout(closeSearch,200)" oninput="onSearchInput(this.value)" placeholder="Chercher une recette..." spellcheck="false" type="text"/>
+<div class="search-dropdown" id="search-dropdown"></div>
+</div><div class="v32-discovery-actions"><button aria-controls="marmito-filters-panel" aria-expanded="false" class="v32-open-filters" onclick="marmitoFiltersOpen()" type="button">Affiner ma recherche <span>→</span></button><button class="v32-surprise" onclick="generateRecipe()" type="button">Surprends-moi</button></div><section class="m62-tools" aria-labelledby="m62-tools-heading"><h2 id="m62-tools-heading"><span data-v88-fr="Mes outils culinaires" data-v88-en="My cooking tools">Mes outils culinaires</span></h2><div class="m62-grid"><button type="button" class="m62-tool" onclick="marmitoNavigate('plan')"><span class="m62-symbol" aria-hidden="true">▦</span><strong data-v88-fr="Plan de repas" data-v88-en="Meal plan">Plan de repas</strong><small data-v88-fr="Organisez votre semaine" data-v88-en="Organize your week">Organisez votre semaine</small><span class="m62-plan">Saveur / Chef</span></button><button type="button" class="m62-tool" onclick="marmitoNavigate('batch')"><span class="m62-symbol" aria-hidden="true">◫</span><strong data-v88-fr="Batch Cooking" data-v88-en="Batch Cooking">Batch Cooking</strong><small data-v88-fr="Préparez vos repas à l’avance" data-v88-en="Prepare meals in advance">Préparez vos repas à l’avance</small><span class="m62-plan">Saveur / Chef</span></button><button type="button" class="m62-tool" onclick="marmitoNavigate('shopping')"><span class="m62-symbol" aria-hidden="true">☷</span><strong data-v88-fr="Liste de courses" data-v88-en="Shopping list">Liste de courses</strong><small data-v88-fr="Simplifiez vos achats" data-v88-en="Simplify your shopping">Simplifiez vos achats</small></button><button type="button" class="m62-tool" onclick="marmitoNavigate('pantry')"><span class="m62-symbol" aria-hidden="true">▤</span><strong data-v88-fr="Garde-manger" data-v88-en="Pantry">Garde-manger</strong><small data-v88-fr="Gérez vos ingrédients" data-v88-en="Manage your ingredients">Gérez vos ingrédients</small></button><button type="button" class="m62-tool" onclick="drawerAction('favs')"><span class="m62-symbol" aria-hidden="true">♡</span><strong data-v88-fr="Mes favoris" data-v88-en="My favorites">Mes favoris</strong><small data-v88-fr="Retrouvez vos recettes" data-v88-en="Revisit your recipes">Retrouvez vos recettes</small></button><button type="button" class="m62-tool" onclick="drawerAction('tips')"><span class="m62-symbol" aria-hidden="true">✦</span><strong data-v88-fr="Conseils et astuces" data-v88-en="Tips and tricks">Conseils et astuces</strong><small data-v88-fr="Des idées pour mieux cuisiner" data-v88-en="Ideas to make cooking easier">Des idées pour mieux cuisiner</small><span class="m62-plan">Chef</span></button></div></section><div class="m62-daily"><div class="daily-card" id="daily-card" onclick="openDailyRecipe()">
 <div>
 <div class="daily-label" data-i18n="daily-label">🌞 Recette du jour</div>
 <div class="daily-title" id="daily-title">Chargement...</div>
 <div class="daily-sub" id="daily-sub"></div>
 </div>
 <button class="daily-btn" data-i18n="daily-btn" onclick="event.stopPropagation();openDailyRecipe()">Voir →</button>
-</div></section><div class="v31-section-head"><h2>Explorez les saveurs</h2><p>Trouvez votre prochaine inspiration culinaire.</p></div><div class="v31-workspace"><section class="v31-discovery"><div class="search-wrap">
-<span class="search-icon">🔍</span>
-<input autocomplete="off" autocorrect="off" class="search-input" id="recipe-search" onblur="setTimeout(closeSearch,200)" oninput="onSearchInput(this.value)" placeholder="Chercher une recette..." spellcheck="false" type="text"/>
-<div class="search-dropdown" id="search-dropdown"></div>
-</div><div class="v32-discovery-actions"><button aria-controls="marmito-filters-panel" aria-expanded="false" class="v32-open-filters" onclick="marmitoFiltersOpen()" type="button">Affiner ma recherche <span>→</span></button><button class="v32-surprise" onclick="generateRecipe()" type="button">Surprends-moi</button></div><div class="v31-quick"><button class="v31-quick-chip" data-cuisine="Afrique" type="button">Afrique</button><button class="v31-quick-chip" data-cuisine="Antilles" type="button">Caraïbes</button><button class="v31-quick-chip" data-cuisine="Italienne" type="button">Italie</button><button class="v31-quick-chip" data-cuisine="Chinoise" type="button">Asie</button><button class="v31-quick-chip" data-cuisine="Mexicaine" type="button">Mexique</button></div><section aria-label="Planification et abonnement" class="v33-home-planning" id="v33-home-planning"><div class="v33-planning-heading"><span class="v33-eyebrow">ORGANISEZ VOTRE SEMAINE</span><h2>Votre plan de repas sur 7 jours</h2><p>Retrouvez votre menu de la semaine, déjà préparé pour vous.</p></div><button class="v33-meal-plan-button" onclick="openPlanRepas()">Voir mon plan de repas sur 7 jours</button><div aria-live="polite" class="home-pro-banner" hidden="" id="v33-upgrade-banner">
+</div></div><section class="m62-regions" aria-labelledby="m62-region-heading"><h2 id="m62-region-heading"><span data-v88-fr="Explorez les cuisines du monde" data-v88-en="Explore world cuisines">Explorez les cuisines du monde</span></h2><p class="m62-region-caption" data-v88-fr="12 cuisines à découvrir" data-v88-en="12 cuisines to explore">12 cuisines à découvrir</p><div class="m62-region-grid" id="m62-region-grid"><button type="button" class="m62-region" data-m62-region="Afrique" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/1.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Afrique" data-v88-en="Sub-Saharan Africa">Afrique</span></button><button type="button" class="m62-region" data-m62-region="Antilles" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/101.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Caraïbes" data-v88-en="Caribbean">Caraïbes</span></button><button type="button" class="m62-region" data-m62-region="Maghreb" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/25.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Maghreb" data-v88-en="Maghreb">Maghreb</span></button><button type="button" class="m62-region" data-m62-region="Italienne" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/288.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Italie" data-v88-en="Italy">Italie</span></button><button type="button" class="m62-region" hidden data-m62-region="Libanaise" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/312.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Liban" data-v88-en="Lebanon">Liban</span></button><button type="button" class="m62-region" hidden data-m62-region="Espagnole" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/334.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Espagne" data-v88-en="Spain">Espagne</span></button><button type="button" class="m62-region" hidden data-m62-region="Grecque" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/327.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Grèce" data-v88-en="Greece">Grèce</span></button><button type="button" class="m62-region" hidden data-m62-region="Chinoise" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/404.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Chine" data-v88-en="China">Chine</span></button><button type="button" class="m62-region" hidden data-m62-region="Japonaise" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/276.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Japon" data-v88-en="Japan">Japon</span></button><button type="button" class="m62-region" hidden data-m62-region="Indienne" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/307.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Inde" data-v88-en="India">Inde</span></button><button type="button" class="m62-region" hidden data-m62-region="Mexicaine" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/296.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Mexique" data-v88-en="Mexico">Mexique</span></button><button type="button" class="m62-region" hidden data-m62-region="Occidentale" aria-pressed="false"><img src="https://osfhpzgfqpbzyrbjkajk.supabase.co/storage/v1/object/public/recipe-images/recipes/43.webp" loading="lazy" decoding="async" alt="" width="320" height="180"><span data-v88-fr="Québec et Occident" data-v88-en="Quebec and Western cuisines">Québec et Occident</span></button></div><button type="button" id="m62-toggle-regions" aria-expanded="false" aria-controls="m62-region-grid"><span data-v88-fr="Voir les 12 cuisines" data-v88-en="Explore all 12 cuisines">Voir les 12 cuisines</span></button><section id="m62-region-results" hidden aria-labelledby="m62-results-heading"><div class="m62-results-head"><h3 id="m62-results-heading" tabindex="-1"></h3><button id="m62-close-region" type="button"><span data-v88-fr="Fermer" data-v88-en="Close">Fermer</span></button></div><p id="m62-status" role="status"></p><div id="m62-recipes"></div><button id="m62-more" type="button" hidden><span data-v88-fr="Voir plus de recettes" data-v88-en="See more recipes">Voir plus de recettes</span></button></section></section><section aria-label="Planification et abonnement" class="v33-home-planning" id="v33-home-planning"><div class="v33-planning-heading"><span class="v33-eyebrow">ORGANISEZ VOTRE SEMAINE</span><h2>Votre plan de repas sur 7 jours</h2><p>Retrouvez votre menu de la semaine, déjà préparé pour vous.</p></div><button class="v33-meal-plan-button" onclick="openPlanRepas()">Voir mon plan de repas sur 7 jours</button><div aria-live="polite" class="home-pro-banner" hidden="" id="v33-upgrade-banner">
 <span class="home-pro-icon">👑</span>
 <div class="home-pro-text">
 <span class="home-pro-label">Fonctionnalité Saveur/Chef</span>
@@ -3171,6 +3171,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       }
     } catch (error) {
       console.error('[Marmito] Initialisation de session impossible', error);
+      window.marmitoV62ClearRegion?.();
       recipes=[]; MARMITO_EN_CATALOG_V1={}; marmitoCatalogLoaded=false; marmitoCatalogUserId=null; marmitoCatalogPlan=null;
       authReady = false;
       marmitoIsAdmin = false;
@@ -3467,6 +3468,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
 
   // V107.7 : deconnexion fiable. Si le serveur repond avec une erreur, la session locale est quand meme supprimee.
   async function marmitoHardSignOut() {
+    window.marmitoV62ClearRegion?.();
     try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
     try {
       Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
@@ -4659,6 +4661,7 @@ let marmitoCatalogPlan=null;
 // Aucune recette ni traduction n'est stockée dans le HTML public.
 // La RPC Supabase doit appliquer le forfait côté serveur, jamais d'après userPlan envoyé par le navigateur.
 async function marmitoLoadSecureCatalog(){
+  window.marmitoV62ClearRegion?.();
   if(!currentUser || !currentUser.id) throw new Error('Session requise pour les recettes');
   const userId=currentUser.id;
   // Fail closed: ne pas conserver le catalogue d'un ancien compte/forfait.
@@ -11287,5 +11290,87 @@ function marmitoOpenLegal(anchor){
 .v92-picker-list > .v92-picker-item > strong{grid-row:1;align-self:end}
 .v92-picker-list > .v92-picker-item > small{grid-row:2;align-self:start}
 </style>
+
+<style id="marmito-v10762-home">
+:root{--m62-ink:#204735;--m62-line:#dce2d5;--m62-soft:#e8eee3;--m62-sand:#f2e8d7}
+html body .main:has(.v31-hero) .v31-hero{display:block!important;max-width:1080px;margin:0 auto 22px!important}
+html body .main:has(.v31-hero) .v31-intro{min-height:0!important;padding:24px 24px!important;border-radius:20px!important}
+html body .main:has(.v31-hero) .v31-intro .tagline h1{font-size:clamp(27px,4vw,42px)!important;letter-spacing:-.6px!important}
+html body .main:has(.v31-hero) .v31-intro .tagline p{font-size:14px!important;line-height:1.5!important;margin:8px 0 0!important}
+html body .main:has(.v31-hero) .v31-eyebrow{display:none!important}
+html body .main:has(.v31-hero) .v31-section-head{display:none!important}
+.m62-tools,.m62-regions,.m62-daily{min-width:0}
+.m62-tools h2,.m62-regions h2{font:700 clamp(23px,3vw,31px)/1.2 Georgia,serif;color:var(--m62-ink);margin:4px 0 13px}
+.m62-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.m62-tool{position:relative;display:flex;align-items:flex-start;flex-direction:column;gap:6px;min-width:0;min-height:138px;padding:15px;border:1px solid var(--m62-line);border-radius:16px;background:var(--m62-soft);color:var(--m62-ink);text-align:left;font:inherit;cursor:pointer}
+.m62-tool:nth-child(4n+2),.m62-tool:nth-child(4n+3){background:var(--m62-sand)}
+.m62-symbol{display:grid;place-items:center;font-size:28px;line-height:1;width:40px;height:40px;border-radius:12px;background:#ffffff90;color:var(--m62-ink)}
+.m62-tool strong{font-size:16px;line-height:1.23}.m62-tool small{font-size:12px;color:#4e6757;line-height:1.35}.m62-plan{font-size:10px;line-height:1.3;font-weight:700;border-radius:20px;background:#ffffffa8;color:var(--m62-ink);padding:3px 7px;margin-top:auto}
+.m62-tool:hover,.m62-region:hover{border-color:#75957a;box-shadow:0 6px 16px #20473518}
+html body .main:has(.v31-hero) .m62-daily #daily-card{min-height:175px!important;margin:0!important;padding:25px!important;border-radius:20px!important;display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:14px!important}
+.m62-daily .daily-title{font-family:Georgia,serif;font-size:clamp(23px,3vw,32px)!important;max-width:100%}
+.m62-region[hidden],.m62-region img[hidden]{display:none!important}.m62-region-caption{font-size:13px;color:#536557;margin:0 0 12px}#m62-toggle-regions{min-height:44px;display:block;margin:10px auto 0;border:1px solid #b9ccba;background:#fffdfa;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;color:var(--m62-ink);cursor:pointer}.m62-region-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.m62-region{position:relative;isolation:isolate;min-width:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start;aspect-ratio:1.55;background:linear-gradient(135deg,#45674c,#183a28);border:2px solid transparent;color:white;border-radius:14px;cursor:pointer;padding:0;text-align:left;font:inherit}
+.m62-region img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.m62-region:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#142b21dd,transparent 75%);z-index:-1}
+.m62-region span{padding:10px 11px;line-height:1.2;font-size:14px;font-weight:750;text-shadow:0 1px 3px #172a21}.m62-region[aria-pressed=true]{border-color:#b76636}
+#m62-region-results{background:#fffdfa;border:1px solid var(--m62-line);border-radius:16px;padding:15px;margin-top:15px}#m62-region-results[hidden],#m62-more[hidden]{display:none!important}.m62-results-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.m62-results-head h3{margin:0;color:var(--m62-ink);font:700 22px Georgia,serif}
+#m62-status{font-size:13px;color:#536557;margin:10px 0}#m62-recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m62-recipe{display:flex;align-items:center;text-align:left;gap:10px;border:1px solid var(--m62-line);background:white;border-radius:10px;padding:9px;min-height:74px;min-width:0;color:var(--m62-ink);font:inherit;cursor:pointer}
+.m62-recipe .marmito-v129-photo{width:54px!important;height:54px!important;flex:0 0 54px!important;border-radius:9px;overflow:hidden}.m62-recipe .marmito-v129-photo img{width:100%;height:100%;object-fit:cover}.m62-recipe strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere}.m62-recipe small{display:block;font-size:11px;color:#59675b}
+#m62-more,#m62-close-region{min-height:44px;border:1px solid var(--m62-line);color:var(--m62-ink);border-radius:10px;background:#f4f6ee;font:inherit;font-size:13px;padding:8px 13px;cursor:pointer}#m62-more{display:block;margin:12px auto 0}
+@media(max-width:700px){.m62-grid,.m62-region-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.m62-tool{min-height:126px;padding:12px}.m62-tool strong{font-size:15px}.m62-tool small{font-size:11px}#m62-recipes{grid-template-columns:1fr}.m62-region span{font-size:13px}html body .main:has(.v31-hero) .v31-intro{padding:19px!important}}
+@media(prefers-reduced-motion:reduce){.m62-tool,.m62-region{transition:none!important}}
+</style>
+
+<script id="marmito-v10762-regions">
+(function(){
+ const $=id=>document.getElementById(id), host=$('m62-region-results');
+ let active=null, shown=12;
+ const buttons=Array.from(document.querySelectorAll('[data-m62-region]'));
+ const tr=(fr,en)=>currentLang==='en'?en:fr;
+ const toggle=$('m62-toggle-regions');
+ let expanded=false;
+ toggle.addEventListener('click',()=>{
+  expanded=!expanded;toggle.setAttribute('aria-expanded',String(expanded));buttons.forEach((b,i)=>{b.hidden=i>=4&&!expanded;});
+  const label=toggle.querySelector('span');
+  label.dataset.v88Fr=expanded?'Voir moins':'Voir les 12 cuisines';label.dataset.v88En=expanded?'Show less':'Explore all 12 cuisines';
+  label.textContent=tr(label.dataset.v88Fr,label.dataset.v88En);
+  if(!expanded&&active&&buttons.find(b=>b.dataset.m62Region===active)?.hidden)clear();
+ });
+ function clear(){
+  active=null;shown=12;host.hidden=true;$('m62-recipes').replaceChildren();$('m62-status').textContent='';$('m62-results-heading').textContent='';$('m62-more').hidden=true;buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+ }
+ window.marmitoV62ClearRegion=clear;
+ function render(){
+  if(!active)return;
+  const button=buttons.find(b=>b.dataset.m62Region===active);
+  $('m62-results-heading').textContent=button.querySelector('span').textContent;
+  const list=authReady&&currentUser&&marmitoCatalogLoaded&&marmitoCatalogUserId===currentUser.id&&marmitoCatalogPlan===userPlan?marmitoV92AllowedRecipes().filter(r=>r.region===active):[];
+  $('m62-recipes').replaceChildren();
+  $('m62-status').textContent=!authReady||!marmitoCatalogLoaded?tr('Catalogue en chargement. Réessayez.','Catalogue is loading. Try again.'):list.length?tr(list.length+' recettes dans votre forfait',list.length+' recipes in your plan'):tr('Aucune recette de cette cuisine dans votre forfait actuel.','No recipes from this cuisine in your current plan.');
+  for(const r of list.slice(0,shown)){
+   const item=document.createElement('button');item.type='button';item.className='m62-recipe';
+   const copy=document.createElement('span'), title=document.createElement('strong'),info=document.createElement('small');
+   title.textContent=marmitoDisplayRecipeTitle(r);info.textContent=marmitoDisplayRecipeTime(r);copy.append(title,info);item.append(marmitoV129PhotoNode(r),copy);
+   item.addEventListener('click',e=>{
+     if(!authReady||!currentUser||!marmitoCatalogLoaded||marmitoCatalogUserId!==currentUser.id||marmitoCatalogPlan!==userPlan||!marmitoV92AllowedRecipes().includes(r)){clear();return;}
+     // Exactly the same existing entry point as direct recipe search.
+     pickSearch(e,r.title);
+   });
+   $('m62-recipes').append(item);
+  }
+  $('m62-more').hidden=list.length<=shown;
+ }
+ buttons.forEach(b=>{
+  b.addEventListener('click',()=>{
+   active=b.dataset.m62Region;shown=12;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));host.hidden=false;render();$('m62-results-heading').focus({preventScroll:true});host.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+  const im=b.querySelector('img');im.addEventListener('error',()=>im.hidden=true);if(im.complete&&!im.naturalWidth)im.hidden=true;
+ });
+ $('m62-close-region').addEventListener('click',()=>{const b=buttons.find(x=>x.dataset.m62Region===active);clear();b?.focus();});
+ $('m62-more').addEventListener('click',()=>{shown+=12;render();});
+ document.addEventListener('marmito-lang-changed',render);
+})();
+</script>
 </body>
 </html>
