@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="marmito-build" content="V107.54-prelim">
+<meta name="marmito-build" content="V107.56-prelim">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informations légales | Marmito</title>
@@ -12,8 +12,8 @@
 <style>
 :root{--green:#123b2a;--leaf:#28623a;--orange:#c64b1d;--orange-dark:#a9360b;--cream:#fffaf4;--ink:#173526;--muted:#57655b;--line:#e3d9c8;--card:#fffdf9;--soft:#f4efe2;--warn-bg:#fff1d6;--warn-line:#e6b45a}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;font-size:16px}
+html{scroll-behavior:smooth;font-size:14px}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;font-size:1rem}
 a{color:var(--orange-dark)}
 a:focus-visible,button:focus-visible{outline:3px solid #e78b43;outline-offset:3px}
 .wrap{max-width:860px;margin:auto;padding:0 20px}
@@ -27,28 +27,26 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .lang{min-width:44px;min-height:44px;border:1px solid #c6d2c5;background:#fff;border-radius:10px;padding:0 14px;color:var(--green);font-weight:750;font-size:1rem;cursor:pointer;font-family:inherit}
 .lang:hover{background:#eef3ea}
 h1,h2,h3{font-family:Georgia,serif;line-height:1.2;color:var(--green)}
-h1{font-size:clamp(2rem,6vw,2.9rem);margin:34px 0 10px;letter-spacing:-.03em}
-h2{font-size:clamp(1.45rem,4vw,1.9rem);margin:0 0 14px}
-h3{font-size:1.15rem;margin:22px 0 8px}
-p{margin:0 0 12px}
-ul{margin:0 0 14px;padding-left:22px}
-li{margin-bottom:6px}
-.intro{color:var(--muted);font-size:1.05rem;margin-bottom:18px}
-.status{background:#eef3ea;border:1px solid #dce6d9;border-radius:12px;padding:12px 14px;margin:0 0 22px;font-size:.92rem;color:var(--muted)}
-.status strong{color:var(--green)}
+h1{font-size:clamp(1.7rem,4.5vw,2.05rem);margin:24px 0 8px;letter-spacing:-.03em}
+h2{font-size:clamp(1.25rem,3.2vw,1.45rem);margin:0 0 10px}
+h3{font-size:1.08rem;margin:16px 0 6px}
+p{margin:0 0 9px}
+ul,section.doc ol{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:4px}
+.intro{color:var(--muted);font-size:1rem;margin-bottom:15px}
 
-nav.toc{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 30px}
+nav.toc{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 20px}
 nav.toc p{font-weight:700;color:var(--green);margin:0 0 6px}
 nav.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px}
 nav.toc a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;color:var(--green);border-radius:10px;padding:0 8px}
 nav.toc a:hover{background:#e8eddd;text-decoration:underline}
-section.doc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 24px 14px;margin:0 0 20px;scroll-margin-top:84px}
+section.doc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px 10px;margin:0 0 14px;scroll-margin-top:84px}
 section.doc:target{border-color:var(--orange);box-shadow:0 0 0 3px #c64b1d22}
 .anchor{scroll-margin-top:84px}
 #top{scroll-margin-top:84px}
 .table-wrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:.93rem;background:#fff}
-th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{background:var(--soft);color:var(--green);font-weight:700}
 tr:last-child td{border-bottom:0}
 .note{background:#eef3ea;border-left:4px solid var(--leaf);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:.95rem}
@@ -64,7 +62,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
   .brand{font-size:1.45rem}
   .back{padding:0 12px;font-size:.92rem}
   nav.toc ol{grid-template-columns:1fr}
-  section.doc{padding:20px 16px 8px;border-radius:16px}
+  section.doc{padding:16px 14px 8px;border-radius:14px}
 }
 </style>
 </head>
@@ -82,7 +80,6 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <div data-l="fr">
 <h1>Informations légales</h1>
 <p class="intro">Retrouvez les informations sur le fonctionnement de Marmito, les abonnements, la confidentialité et vos droits.</p>
-<div class="status" role="note"><strong>Informations préliminaires · 23 décembre 2026.</strong> Cette page présente le service et ne constitue pas un contrat d’abonnement définitif. Contact : <a href="mailto:collabanty@gmail.com">collabanty@gmail.com</a>.</div>
 <nav class="toc" aria-label="Sections"><p>Aller directement à :</p><ol>
 <li><a href="#conditions">1. Conditions d'utilisation</a></li>
 <li><a href="#vente">2. Vente et abonnement</a></li>
@@ -97,7 +94,6 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <div data-l="en">
 <h1>Legal information</h1>
 <p class="intro">Learn about Marmito, its subscriptions, privacy practices and your rights.</p>
-<div class="status" role="note"><strong>Preliminary information · December 23, 2026.</strong> This page describes the service and does not constitute a final subscription agreement. Contact: <a href="mailto:collabanty@gmail.com">collabanty@gmail.com</a>.</div>
 <nav class="toc" aria-label="Sections"><p>Jump to:</p><ol>
 <li><a href="#conditions">1. Terms of use</a></li>
 <li><a href="#vente">2. Sales and subscriptions</a></li>
@@ -297,8 +293,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <p>Les durées de conservation dépendent de la nature des renseignements, des besoins du service et des obligations légales applicables. Vous pouvez demander des précisions ou la suppression de vos renseignements en écrivant à la Direction de Marmito.</p>
 <h3>Sécurité et incidents</h3>
 <p>Nous prenons des mesures raisonnables pour protéger vos renseignements. Les obligations légales de gestion des incidents de confidentialité, de notification et de tenue d’un registre s’appliquent selon les circonstances.</p>
-<h3>Plaintes et demandes</h3>
-<p>Pour une question, une plainte ou une demande sur vos renseignements, voir la section 6.</p>
+<p>Pour toute question ou préoccupation relative à vos renseignements, voir la section 6.</p>
 <h3>Changements à cette politique</h3>
 <p>Si cette politique change, nous mettrons la page à jour et nous en informerons les personnes concernées lorsque la loi l'exige.</p>
 </div>
@@ -350,8 +345,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <p>Retention periods depend on the nature of the information, service needs and applicable legal obligations. You may request details or deletion of your information by contacting Marmito management.</p>
 <h3>Security and incidents</h3>
 <p>We take reasonable measures to protect your information. Legal requirements concerning privacy incident management, notification and incident records apply as appropriate.</p>
-<h3>Complaints and requests</h3>
-<p>For a question, complaint or request about your information, see section 6.</p>
+<p>For any question or concern about your information, see section 6.</p>
 <h3>Changes to this policy</h3>
 <p>If this policy changes, we will update the page and inform the people concerned where the law requires it.</p>
 </div>
@@ -419,8 +413,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <li>faire corriger les renseignements inexacts ou incomplets;</li>
 <li>retirer un consentement donné;</li>
 <li>demander la suppression de votre compte et de vos renseignements, lorsque la loi le permet;</li>
-<li>demander que nous cessions de diffuser vos renseignements dans les cas prévus par la loi;</li>
-<li>déposer une plainte.</li>
+<li>demander que nous cessions de diffuser vos renseignements dans les cas prévus par la loi.</li>
 </ul>
 <h3>Comment faire une demande</h3>
 <ol>
@@ -430,8 +423,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <li>Les demandes sont soumises aux délais de réponse prévus par la loi.</li>
 </ol>
 <p>Vous pouvez demander la suppression de votre compte par courriel. Si vous avez un abonnement payant, vous pouvez le gérer dans la page Abonnement (section 2).</p>
-<h3>Si vous n'êtes pas satisfait</h3>
-<p>Vous pouvez adresser une plainte à la <a href="https://www.cai.gouv.qc.ca" rel="noopener">Commission d'accès à l'information du Québec</a>.</p>
+<p>Pour toute question concernant vos renseignements personnels ou l’exercice de vos droits, veuillez communiquer avec la Direction de Marmito à <a href="mailto:collabanty@gmail.com">collabanty@gmail.com</a>. Les recours prévus par la loi demeurent applicables.</p>
 </div>
 <div data-l="en">
 <h2 id="h-droits-en">6. Your information and your rights</h2>
@@ -441,8 +433,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <li>have inaccurate or incomplete information corrected;</li>
 <li>withdraw a consent you gave;</li>
 <li>ask for your account and information to be deleted, where the law allows;</li>
-<li>ask us to stop disseminating your information in the cases provided by law;</li>
-<li>file a complaint.</li>
+<li>ask us to stop disseminating your information in the cases provided by law.</li>
 </ul>
 <h3>How to make a request</h3>
 <ol>
@@ -452,8 +443,7 @@ html[data-lang="en"] [data-l="fr"],html:not([data-lang="en"]) [data-l="en"]{disp
 <li>Requests are subject to the response deadlines prescribed by law.</li>
 </ol>
 <p>You can request account deletion by email. If you have a paid subscription, you can manage it on the Subscription page (section 2).</p>
-<h3>If you are not satisfied</h3>
-<p>You may file a complaint with the <a href="https://www.cai.gouv.qc.ca" rel="noopener">Commission d'accès à l'information du Québec</a>.</p>
+<p>For any questions about your personal information or the exercise of your rights, please contact Marmito management at <a href="mailto:collabanty@gmail.com">collabanty@gmail.com</a>. Remedies provided by law remain available.</p>
 </div>
 </section>
 
