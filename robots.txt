@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://marmito-one.vercel.app/sitemap.xml
+Sitemap: https://marmito.ca/sitemap.xml
