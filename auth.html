@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="marmito-build" content="V107.59-prelim">
+<meta name="marmito-build" content="V107.60">
+<meta name="marmito-legal-version" content="marmito-2026-12-23-v1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marmito : Connexion</title>
@@ -290,7 +291,7 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
   </button>
 </div>
 
-<p class="footer-note">Consultez les conditions d’utilisation et la politique de confidentialité ci-dessous. Lorsqu’une version définitive est en vigueur, son acceptation sera demandée avant l’accès à Marmito.</p>
+<p class="footer-note">Consultez les conditions d’utilisation et la politique de confidentialité. Leur prise de connaissance et l’acceptation des conditions d’utilisation sont demandées lorsque la version est activée.</p>
 <nav class="legal-links" aria-label="Informations légales">
   <a href="/legal.html?lang=fr&amp;from=auth#conditions" target="_blank" rel="noopener">Conditions d'utilisation</a>
   <a href="/legal.html?lang=fr&amp;from=auth#confidentialite" target="_blank" rel="noopener">Confidentialité</a>
@@ -321,9 +322,8 @@ if (inviteCode && /^[A-Z0-9]{6,24}$/i.test(inviteCode)) {
 let authNavigationStarted = false;
 let passwordRecoveryActive = recoveryReturn;
 
-// Brouillon : remplacer null uniquement quand legal.html contient la version
-// définitive archivée et faire correspondre cette valeur au registre serveur.
-const MARMITO_LEGAL_DOCUMENT_VERSION = null;
+// Version des conditions d’utilisation à faire correspondre au registre serveur.
+const MARMITO_LEGAL_DOCUMENT_VERSION = 'marmito-2026-12-23-v1';
 const LEGAL_RETURN_KEY = 'marmito-legal-return';
 let legalChecking = false;
 let legalSubmitting = false;
@@ -398,7 +398,7 @@ async function goToAppOnce(session, force=false) {
       legalShow('La version juridique en vigueur n’est pas disponible sur cette page. Réessayez plus tard ou contactez Marmito.',{retry:true});
       return;
     }
-    legalShow('Pour continuer, consultez et acceptez les conditions en vigueur.', {
+    legalShow('Pour continuer, acceptez les conditions d’utilisation et prenez connaissance de la politique de confidentialité. Cette acceptation ne souscrit pas à un abonnement payant.', {
       pending:{uid:session.user.id,version:status.legal_version}
     });
   } catch(e) {
