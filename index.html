@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.70">
+<meta name="marmito-build" content="V107.71">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -7795,48 +7795,48 @@ applyLang();
 <div style="padding:16px 0 8px">
 <p style="font-size:13px;color:var(--fg2);margin:0 0 16px;line-height:1.5">Choisis une catégorie pour voir les conseils.</p>
 <div aria-label="Filtrer les catégories" class="v48-tip-filters" role="group"><button class="v48-tip-filter active" data-v48-filter="all" onclick="marmitoV48FilterTips('all')" type="button">Tous</button><button class="v48-tip-filter" data-v48-filter="cook" onclick="marmitoV48FilterTips('cook')" type="button">Cuisine</button><button class="v48-tip-filter" data-v48-filter="organize" onclick="marmitoV48FilterTips('organize')" type="button">Organisation</button><button class="v48-tip-filter" data-v48-filter="safe" onclick="marmitoV48FilterTips('safe')" type="button">Sécurité</button></div><div class="v81-section-heading"><div><span class="v81-section-kicker">EXPLORER</span><h3>À découvrir</h3></div><span>Choisissez un thème</span></div><div class="tips-cat-grid">
-<button class="tips-cat-tile" onclick="openTipsCategory('conservation')">
-<div class="v81-card-index">01</div><div class="tips-cat-icon">🧊</div>
+<button class="tips-cat-tile" data-tips-category="conservation" onclick="openTipsCategory('conservation')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>🧊</span><img src="tips-images/conservation.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Conservation</div>
 <div class="tips-cat-count">13 conseils • Épices, herbes, congélation</div>
 </div>
 <div class="tips-cat-arrow">›</div>
 </button>
-<button class="tips-cat-tile" onclick="openTipsCategory('cuisson')">
-<div class="v81-card-index">02</div><div class="tips-cat-icon">🔥</div>
+<button class="tips-cat-tile" data-tips-category="cuisson" onclick="openTipsCategory('cuisson')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>🔥</span><img src="tips-images/cuisson.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Astuces de cuisson</div>
 <div class="tips-cat-count">14 conseils • Oignons, riz, viande, sauces</div>
 </div>
 <div class="tips-cat-arrow">›</div>
 </button>
-<button class="tips-cat-tile" onclick="openTipsCategory('epices')">
-<div class="v81-card-index">03</div><div class="tips-cat-icon">🌶️</div>
+<button class="tips-cat-tile" data-tips-category="epices" onclick="openTipsCategory('epices')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>🌶️</span><img src="tips-images/epices.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Épices par cuisine</div>
 <div class="tips-cat-count">12 conseils • Afrique, Maghreb, Antilles…</div>
 </div>
 <div class="tips-cat-arrow">›</div>
 </button>
-<button class="tips-cat-tile" onclick="openTipsCategory('substitutions')">
-<div class="v81-card-index">04</div><div class="tips-cat-icon">🔄</div>
+<button class="tips-cat-tile" data-tips-category="substitutions" onclick="openTipsCategory('substitutions')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>🔄</span><img src="tips-images/substitutions.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Substitutions</div>
 <div class="tips-cat-count">11 conseils • Remplacer les ingrédients</div>
 </div>
 <div class="tips-cat-arrow">›</div>
 </button>
-<button class="tips-cat-tile" onclick="openTipsCategory('marmito')">
-<div class="v81-card-index">05</div><div class="tips-cat-icon">📱</div>
+<button class="tips-cat-tile" data-tips-category="marmito" onclick="openTipsCategory('marmito')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>📱</span><img src="tips-images/marmito.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Utiliser Marmito</div>
 <div class="tips-cat-count">10 conseils • Filtres, portions, mode cuisine</div>
 </div>
 <div class="tips-cat-arrow">›</div>
 </button>
-<button class="tips-cat-tile" onclick="openTipsCategory('hygiene')">
-<div class="v81-card-index">06</div><div class="tips-cat-icon">🧼</div>
+<button class="tips-cat-tile" data-tips-category="hygiene" onclick="openTipsCategory('hygiene')" type="button">
+<div class="tips-cat-photo" aria-hidden="true"><span>🧼</span><img src="tips-images/hygiene.webp" alt="" width="720" height="480" loading="lazy" decoding="async" onerror="this.hidden=true"></div>
 <div class="tips-cat-body">
 <div class="tips-cat-name">Hygiène &amp; Sécurité</div>
 <div class="tips-cat-count">10 conseils • Cuisson, décongélation, cuisine saine</div>
@@ -9158,10 +9158,10 @@ function marmitoV45Menu(event){
 </style>
 <script id="v48-ui-interactions">
 function marmitoV48FilterTips(filter){
- const map={cook:['Astuces de cuisson','Épices par cuisine','Substitutions'],organize:['Conservation','Utiliser Marmito'],safe:['Hygiène & Sécurité']};
+ const map={cook:['cuisson','epices','substitutions'],organize:['conservation','marmito'],safe:['hygiene']};
  document.querySelectorAll('#tips-overlay .tips-cat-tile').forEach(tile=>{
-  const name=(tile.querySelector('.tips-cat-name')?.textContent||'').trim();
-  tile.hidden=filter!=='all'&&!(map[filter]||[]).includes(name);
+  const key=tile.dataset.tipsCategory;
+  tile.hidden=filter!=='all'&&!(map[filter]||[]).includes(key);
  });
  document.querySelectorAll('.v48-tip-filter').forEach(btn=>btn.classList.toggle('active',btn.dataset.v48Filter===filter));
 }
@@ -11556,5 +11556,32 @@ html body .main:has(.v31-hero) .m62-daily #daily-card{min-height:175px!important
  document.addEventListener('marmito-lang-changed',render);
 })();
 </script>
+
+<!-- V107.71 : photos des six catégories de conseils -->
+<style id="marmito-v10771-tips-photos">
+#tips-overlay .tips-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:15px!important}
+#tips-overlay .tips-cat-tile{
+ display:grid!important;grid-template-columns:minmax(0,36%) minmax(0,1fr) 30px!important;align-items:center!important;
+ justify-content:initial!important;gap:15px!important;min-height:0!important;padding:12px!important;
+ background:#fffefa!important;border-radius:18px!important;
+}
+#tips-overlay .tips-cat-tile[hidden]{display:none!important}
+#tips-overlay .tips-cat-tile:before{display:none!important}
+#tips-overlay .tips-cat-photo{position:relative;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:4/3;border-radius:12px;background:#e7eddf;font-size:30px;min-width:0}
+#tips-overlay .tips-cat-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#tips-overlay .tips-cat-photo img[hidden]{display:none!important}
+#tips-overlay .tips-cat-body{width:auto!important;min-width:0;overflow-wrap:anywhere;text-align:left!important}
+#tips-overlay .tips-cat-name{font-size:clamp(19px,2vw,25px)!important;margin:0 0 6px!important;line-height:1.22!important}
+#tips-overlay .tips-cat-count{font-size:12px!important;padding-right:0!important;margin:0!important;line-height:1.48!important}
+#tips-overlay .tips-cat-arrow{position:static!important;width:28px!important;height:28px!important;align-self:center!important;justify-self:end!important;font-size:21px!important}
+@media(max-width:760px){
+ #tips-overlay .tips-cat-grid{grid-template-columns:1fr!important;gap:11px!important}
+ #tips-overlay .tips-cat-tile{grid-template-columns:minmax(0,32%) minmax(0,1fr) 23px!important;gap:11px!important;padding:10px!important;border-radius:15px!important}
+ #tips-overlay .tips-cat-name{font-size:19px!important}
+ #tips-overlay .tips-cat-arrow{width:23px!important;height:23px!important;font-size:19px!important}
+ #tips-overlay .tips-cat-photo{border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){#tips-overlay .tips-cat-tile:hover{transform:none!important}}
+</style>
 </body>
 </html>
