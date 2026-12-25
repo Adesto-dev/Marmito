@@ -2,7 +2,7 @@
 
 <html lang="fr" style="color-scheme:light">
 <head>
-<meta name="marmito-build" content="V107.71">
+<meta name="marmito-build" content="V107.72">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>Marmito : Recettes du monde entier</title>
@@ -3942,6 +3942,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     });
     detailBody.append(intro, grid);
     const dv = document.getElementById('tips-detail-view');
+    // V107.72: choose the existing photo by stable category key, independently of language.
+    dv.dataset.tipsCategory = cat;
     dv.className = 'tips-detail-view open';
   }
   function closeTipsCategory() {
@@ -11582,6 +11584,40 @@ html body .main:has(.v31-hero) .m62-daily #daily-card{min-height:175px!important
  #tips-overlay .tips-cat-photo{border-radius:10px}
 }
 @media(prefers-reduced-motion:reduce){#tips-overlay .tips-cat-tile:hover{transform:none!important}}
+</style>
+
+<!-- V107.72 : bandeaux photographiques des catégories de conseils -->
+<style id="marmito-v10772-tips-banners">
+#tips-overlay .tips-detail-view[data-tips-category="conservation"]{--m72-tips-photo:url("tips-images/conservation.webp")}
+#tips-overlay .tips-detail-view[data-tips-category="cuisson"]{--m72-tips-photo:url("tips-images/cuisson.webp")}
+#tips-overlay .tips-detail-view[data-tips-category="epices"]{--m72-tips-photo:url("tips-images/epices.webp")}
+#tips-overlay .tips-detail-view[data-tips-category="substitutions"]{--m72-tips-photo:url("tips-images/substitutions.webp")}
+#tips-overlay .tips-detail-view[data-tips-category="marmito"]{--m72-tips-photo:url("tips-images/marmito.webp")}
+#tips-overlay .tips-detail-view[data-tips-category="hygiene"]{--m72-tips-photo:url("tips-images/hygiene.webp")}
+#tips-overlay .tips-detail-view[data-tips-category] .tips-detail-head{
+ background-color:#244934!important;
+ background-image:linear-gradient(90deg,#1d422f 0%,#234a35 25%,rgba(33,70,48,.94) 38%,rgba(30,65,46,.62) 61%,rgba(27,52,33,.18) 100%),var(--m72-tips-photo,none)!important;
+ background-repeat:no-repeat!important;
+ background-size:100% 100%,72% auto!important;
+ background-position:center,right center!important;
+}
+#tips-overlay .tips-detail-view[data-tips-category] .tips-detail-title{
+ text-shadow:0 2px 8px rgba(14,34,23,.45);
+ max-width:85%;
+}
+#tips-overlay .tips-detail-view[data-tips-category] .tips-detail-back{
+ background:#1d422f90!important;
+}
+@media(max-width:700px){
+ #tips-overlay .tips-detail-view[data-tips-category] .tips-detail-head{
+  background-image:linear-gradient(90deg,rgba(24,56,38,.97) 0%,rgba(25,59,40,.83) 36%,rgba(25,59,40,.56) 72%,rgba(25,59,40,.32) 100%),var(--m72-tips-photo,none)!important;
+  background-size:100% 100%,cover!important;
+  background-position:center,center!important;
+ }
+ #tips-overlay .tips-detail-view[data-tips-category] .tips-detail-title{
+  max-width:100%;overflow-wrap:anywhere;
+ }
+}
 </style>
 </body>
 </html>
