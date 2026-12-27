@@ -344,6 +344,15 @@ function localizeAuthPage(){
   }
 }
 localizeAuthPage();
+// Arrivée depuis un lien de gestion d'abonnement : inviter à se connecter (l'intention reste en mémoire, sans la lire pour autre chose).
+try {
+  const billingAt=Number(sessionStorage.getItem('marmito-billing-return'));
+  if (Number.isFinite(billingAt) && billingAt>0 && Date.now()-billingAt>=0 && Date.now()-billingAt<=30*60*1000) {
+    const box=document.getElementById('msg');
+    box.textContent=authLang==='en'?'Sign in to manage your subscription.':'Connectez-vous pour gérer votre abonnement.';
+    box.className='msg success';
+  }
+} catch(e) {}
 function authError(error,fallback){
   const code=String(error?.code||'');
   const message=String(error?.message||'').toLowerCase();
@@ -378,6 +387,8 @@ let passwordRecoveryActive = recoveryReturn;
 // Version des conditions d’utilisation à faire correspondre au registre serveur.
 const MARMITO_LEGAL_DOCUMENT_VERSION = 'marmito-2026-12-23-v1';
 const LEGAL_RETURN_KEY = 'marmito-legal-return';
+const BILLING_RETURN_KEY = 'marmito-billing-return';
+const BILLING_RETURN_MAX_MS = 30 * 60 * 1000;
 let legalChecking = false;
 let legalSubmitting = false;
 let legalPending = null;
@@ -422,6 +433,12 @@ function legalReturnPath(uid) {
       if(u.origin===location.origin && ['/','/index.html'].includes(u.pathname))
         return u.pathname+u.search+u.hash;
     }
+  } catch(e) {}
+  // Lien de gestion d'abonnement : retour à /?billing=1 (valeur fixe, jamais une adresse externe).
+  try {
+    const t=Number(sessionStorage.getItem(BILLING_RETURN_KEY));
+    sessionStorage.removeItem(BILLING_RETURN_KEY);
+    if (Number.isFinite(t) && t>0 && Date.now()-t>=0 && Date.now()-t<=BILLING_RETURN_MAX_MS) return '/?billing=1';
   } catch(e) {}
   return '/';
 }

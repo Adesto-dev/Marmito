@@ -3140,6 +3140,14 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
         session = retry.data?.session;
       }
       if (!session) {
+        // Lien de gestion d'abonnement (?billing=1) : garder l'intention et inviter à se connecter.
+        let billingIntent = false;
+        try { billingIntent = new URLSearchParams(location.search).get('billing') === '1'; } catch(e) {}
+        if (billingIntent) {
+          try { sessionStorage.setItem('marmito-billing-return', String(Date.now())); } catch(e) {}
+          window.location.replace('/auth.html?lang=' + (currentLang==='en'?'en':'fr'));
+          return;
+        }
         window.location.replace(currentLang==='en'?'/landing-en.html':'/landing.html');
         return;
       }
