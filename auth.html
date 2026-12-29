@@ -158,6 +158,24 @@ body{background:radial-gradient(ellipse at 15% 10%,#e8efdf 0,transparent 45%),ra
 .legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:6px;max-width:460px}
 .legal-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:.82rem;color:#a9360b;text-decoration:underline}
 @media(max-width:480px){.card{padding:24px 20px}.auth-logo{font-size:2rem}}
+
+/* Inscription : mots de passe, chargement, ecran de confirmation */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:96px}
+.pw-toggle{position:absolute;top:0;right:0;height:100%;min-width:44px;padding:0 14px;background:none;border:0;border-radius:0 10px 10px 0;color:#a9360b;font:600 .85rem 'DM Sans',sans-serif;cursor:pointer}
+.pw-toggle:focus-visible{outline:2px solid #c94715;outline-offset:-3px}
+.btn-primary.is-loading{display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-primary.is-loading:disabled{opacity:.9;cursor:progress}
+.btn-primary.is-loading::before{content:"";width:16px;height:16px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:msignspin .8s linear infinite}
+@keyframes msignspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn-primary.is-loading::before{animation-duration:2.4s}}
+#signup-success{text-align:center;padding:2px 0}
+#signup-success .ok-icon{display:block;width:64px;height:64px;margin:0 auto 14px}
+#signup-success h2{font-family:Georgia,'Fraunces',serif;font-size:1.3rem;color:#174b30;margin:0 0 10px;outline:none}
+#signup-success p{font-size:.92rem;line-height:1.5;color:#355643;margin:0 0 8px}
+#signup-success .sent-to{font-weight:700;color:#193c29;overflow-wrap:anywhere}
+#signup-success ol{text-align:left;margin:12px auto 14px;padding-left:1.4rem;max-width:340px;font-size:.92rem;line-height:1.6;color:#355643}
+#signup-success .small{font-size:.82rem;color:var(--fg2);margin-bottom:16px}
 </style>
 <meta name="theme-color" content="#244934">
 <style id="marmito-v10759-public-theme">
@@ -275,11 +293,35 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
     </div>
     <div class="field">
       <label for="signup-pass">Mot de passe (8 caractères min.)</label>
-      <input type="password" id="signup-pass" placeholder="••••••••" autocomplete="new-password">
+      <div class="pw-wrap">
+        <input type="password" id="signup-pass" placeholder="••••••••" autocomplete="new-password" minlength="8">
+        <button type="button" class="pw-toggle" data-target="signup-pass" data-show-label="Afficher le mot de passe" data-hide-label="Masquer le mot de passe" aria-controls="signup-pass" aria-pressed="false">Afficher</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="signup-confirm">Confirmer le mot de passe</label>
+      <div class="pw-wrap">
+        <input type="password" id="signup-confirm" placeholder="••••••••" autocomplete="new-password" minlength="8">
+        <button type="button" class="pw-toggle" data-target="signup-confirm" data-show-label="Afficher la confirmation du mot de passe" data-hide-label="Masquer la confirmation du mot de passe" aria-controls="signup-confirm" aria-pressed="false">Afficher</button>
+      </div>
     </div>
 
     <button class="btn-primary" id="btn-signup" onclick="doSignup()">Créer mon compte</button>
   </div>
+
+  <section id="signup-success" hidden aria-labelledby="signup-success-title">
+    <svg class="ok-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="#E8F5E9" stroke="#2D7A4E" stroke-width="3"/><path d="M19 33.5l9.5 9.5L45.5 24" fill="none" stroke="#2D7A4E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 id="signup-success-title" tabindex="-1">Vérifiez votre courriel</h2>
+    <p id="signup-success-lead">Si l’inscription est possible, un courriel sera envoyé à :</p>
+    <p class="sent-to" id="signup-sent-to"></p>
+    <ol id="signup-steps">
+      <li>Ouvrez le courriel de Marmito.</li>
+      <li>Cliquez sur le lien de confirmation.</li>
+      <li>Revenez ici et connectez-vous.</li>
+    </ol>
+    <p class="small" id="signup-success-note">Rien reçu après quelques minutes ? Vérifiez vos courriels indésirables. Vous avez déjà un compte ? Utilisez « Retour à la connexion ».</p>
+    <button type="button" class="btn-primary" id="btn-signup-back" onclick="backToLoginFromSignup()">Retour à la connexion</button>
+  </section>
 
   <div class="divider" id="auth-google-divider">ou</div>
 
@@ -304,7 +346,7 @@ body{background:radial-gradient(ellipse at 15% 10%,#e5ecdd,transparent 46%),radi
 
 <nav class="auth-language" aria-label="Language / Langue"><a id="auth-lang-fr" href="?lang=fr" lang="fr">FR</a><a id="auth-lang-en" href="?lang=en" lang="en">EN</a></nav>
 <script>
-const authTranslations = {"Cuisines du monde, une recette à la fois": "World cuisines, one recipe at a time", "Connexion": "Sign in", "Inscription": "Sign up", "Conditions d’utilisation": "Terms of use", "J’ai lu et j’accepte les": "I have read and accept the", "conditions d’utilisation": "terms of use", "et je prends connaissance de la": "and acknowledge the", "politique de confidentialité": "privacy policy", "Accepter et continuer": "Accept and continue", "Réessayer": "Try again", "Informations légales": "Legal information", "Contacter Marmito": "Contact Marmito", "Se déconnecter": "Sign out", "Adresse courriel": "Email address", "vous@exemple.com": "you@example.com", "Mot de passe": "Password", "Se connecter": "Sign in", "Mot de passe oublié ?": "Forgot your password?", "Adresse courriel de votre compte": "Your account email address", "Envoyer le lien de réinitialisation": "Send password reset link", "Retour à la connexion": "Back to sign in", "Nouveau mot de passe (8 caractères minimum)": "New password (at least 8 characters)", "Confirmer le nouveau mot de passe": "Confirm new password", "Enregistrer le nouveau mot de passe": "Save new password", "Mot de passe (8 caractères min.)": "Password (at least 8 characters)", "Créer mon compte": "Create my account", "ou": "or", "Continuer avec Google": "Continue with Google", "Consultez les conditions d’utilisation et la politique de confidentialité. Leur prise de connaissance et l’acceptation des conditions d’utilisation sont demandées lorsque la version est activée.": "Read the terms of use and privacy policy. You will be asked to acknowledge the privacy policy and accept the terms of use when the version is active.", "Conditions d'utilisation": "Terms of use", "Confidentialité": "Privacy", "Remboursements": "Refunds", "Vérification des conditions d’utilisation…": "Checking the terms of use…", "La version juridique en vigueur n’est pas disponible sur cette page. Réessayez plus tard ou contactez Marmito.": "The current legal version is not available on this page. Try again later or contact Marmito.", "Pour continuer, acceptez les conditions d’utilisation et prenez connaissance de la politique de confidentialité. Cette acceptation ne souscrit pas à un abonnement payant.": "To continue, accept the terms of use and acknowledge the privacy policy. This acceptance does not start a paid subscription.", "Impossible de vérifier les conditions pour le moment. Réessayez.": "Unable to check the terms right now. Please try again.", "Impossible de vérifier la session. Réessayez.": "Unable to verify the session. Please try again.", "Cochez la case pour accepter les conditions.": "Check the box to accept the terms.", "Impossible d’enregistrer l’acceptation. Réessayez : si nécessaire, vous devrez cocher de nouveau la case.": "Unable to save your acceptance. Try again; you may need to check the box again.", "Impossible de vous déconnecter. Réessayez.": "Unable to sign out. Please try again.", "Connexion Google non finalisée : ": "Google sign-in could not be completed: ", "Lien de réinitialisation invalide ou expiré. Demandez un nouveau lien.": "Invalid or expired reset link. Request a new link.", "Google a refusé la connexion. Réessayez.": "Google declined sign-in. Please try again.", "Connexion Google en cours...": "Signing in with Google...", "réponse Google incomplète. Réessayez.": "Incomplete Google response. Please try again.", "session non créée après le retour Google. Réessayez.": "No session was created after Google sign-in. Please try again.", "Lien de réinitialisation expiré ou non reconnu. Demandez un nouveau lien.": "Expired or unrecognized reset link. Request a new link.", "impossible de créer la session. Réessayez.": "unable to create a session. Please try again.", "Choisissez votre nouveau mot de passe.": "Choose your new password.", "Indiquez votre adresse courriel.": "Enter your email address.", "Envoi...": "Sending...", "Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé. Vérifiez aussi les courriels indésirables.": "If this address matches an account, a reset link will be sent. Check your spam folder too.", "Impossible d’envoyer le lien pour le moment. Réessayez.": "Unable to send the link right now. Please try again.", "Le mot de passe doit contenir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Les deux mots de passe ne correspondent pas.": "The passwords do not match.", "Enregistrement...": "Saving...", "Réinitialisation impossible ou lien expiré. Demandez un nouveau lien.": "Unable to reset your password or the link has expired. Request a new link.", "Remplissez tous les champs.": "Complete all fields.", "Connexion...": "Signing in...", "Connexion impossible.": "Unable to sign in.", "Le mot de passe doit avoir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Creation...": "Creating account...", "Compte créé ! Vérifiez votre courriel pour confirmer.": "Account created! Check your email to confirm.", "Adresse ou mot de passe incorrect.": "Incorrect email address or password.", "Confirmez votre adresse courriel avant de vous connecter.": "Confirm your email address before signing in.", "Trop de tentatives. Réessayez plus tard.": "Too many attempts. Try again later.", "Impossible de créer le compte. Vérifiez vos renseignements et réessayez.": "Unable to create the account. Check your details and try again.", "Impossible de vous connecter avec Google. Réessayez.": "Unable to sign in with Google. Try again.", "Votre adresse courriel semble invalide.": "Your email address appears to be invalid.", "Connexion impossible. Réessayez.": "Unable to sign in. Please try again."};
+const authTranslations = {"Cuisines du monde, une recette à la fois": "World cuisines, one recipe at a time", "Connexion": "Sign in", "Inscription": "Sign up", "Conditions d’utilisation": "Terms of use", "J’ai lu et j’accepte les": "I have read and accept the", "conditions d’utilisation": "terms of use", "et je prends connaissance de la": "and acknowledge the", "politique de confidentialité": "privacy policy", "Accepter et continuer": "Accept and continue", "Réessayer": "Try again", "Informations légales": "Legal information", "Contacter Marmito": "Contact Marmito", "Se déconnecter": "Sign out", "Adresse courriel": "Email address", "vous@exemple.com": "you@example.com", "Mot de passe": "Password", "Se connecter": "Sign in", "Mot de passe oublié ?": "Forgot your password?", "Adresse courriel de votre compte": "Your account email address", "Envoyer le lien de réinitialisation": "Send password reset link", "Retour à la connexion": "Back to sign in", "Nouveau mot de passe (8 caractères minimum)": "New password (at least 8 characters)", "Confirmer le nouveau mot de passe": "Confirm new password", "Enregistrer le nouveau mot de passe": "Save new password", "Mot de passe (8 caractères min.)": "Password (at least 8 characters)", "Créer mon compte": "Create my account", "ou": "or", "Continuer avec Google": "Continue with Google", "Consultez les conditions d’utilisation et la politique de confidentialité. Leur prise de connaissance et l’acceptation des conditions d’utilisation sont demandées lorsque la version est activée.": "Read the terms of use and privacy policy. You will be asked to acknowledge the privacy policy and accept the terms of use when the version is active.", "Conditions d'utilisation": "Terms of use", "Confidentialité": "Privacy", "Remboursements": "Refunds", "Vérification des conditions d’utilisation…": "Checking the terms of use…", "La version juridique en vigueur n’est pas disponible sur cette page. Réessayez plus tard ou contactez Marmito.": "The current legal version is not available on this page. Try again later or contact Marmito.", "Pour continuer, acceptez les conditions d’utilisation et prenez connaissance de la politique de confidentialité. Cette acceptation ne souscrit pas à un abonnement payant.": "To continue, accept the terms of use and acknowledge the privacy policy. This acceptance does not start a paid subscription.", "Impossible de vérifier les conditions pour le moment. Réessayez.": "Unable to check the terms right now. Please try again.", "Impossible de vérifier la session. Réessayez.": "Unable to verify the session. Please try again.", "Cochez la case pour accepter les conditions.": "Check the box to accept the terms.", "Impossible d’enregistrer l’acceptation. Réessayez : si nécessaire, vous devrez cocher de nouveau la case.": "Unable to save your acceptance. Try again; you may need to check the box again.", "Impossible de vous déconnecter. Réessayez.": "Unable to sign out. Please try again.", "Connexion Google non finalisée : ": "Google sign-in could not be completed: ", "Lien de réinitialisation invalide ou expiré. Demandez un nouveau lien.": "Invalid or expired reset link. Request a new link.", "Google a refusé la connexion. Réessayez.": "Google declined sign-in. Please try again.", "Connexion Google en cours...": "Signing in with Google...", "réponse Google incomplète. Réessayez.": "Incomplete Google response. Please try again.", "session non créée après le retour Google. Réessayez.": "No session was created after Google sign-in. Please try again.", "Lien de réinitialisation expiré ou non reconnu. Demandez un nouveau lien.": "Expired or unrecognized reset link. Request a new link.", "impossible de créer la session. Réessayez.": "unable to create a session. Please try again.", "Choisissez votre nouveau mot de passe.": "Choose your new password.", "Indiquez votre adresse courriel.": "Enter your email address.", "Envoi...": "Sending...", "Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé. Vérifiez aussi les courriels indésirables.": "If this address matches an account, a reset link will be sent. Check your spam folder too.", "Impossible d’envoyer le lien pour le moment. Réessayez.": "Unable to send the link right now. Please try again.", "Le mot de passe doit contenir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Les deux mots de passe ne correspondent pas.": "The passwords do not match.", "Enregistrement...": "Saving...", "Réinitialisation impossible ou lien expiré. Demandez un nouveau lien.": "Unable to reset your password or the link has expired. Request a new link.", "Remplissez tous les champs.": "Complete all fields.", "Connexion...": "Signing in...", "Connexion impossible.": "Unable to sign in.", "Le mot de passe doit avoir au moins 8 caractères.": "Your password must contain at least 8 characters.", "Creation...": "Creating account...", "Compte créé ! Vérifiez votre courriel pour confirmer.": "Account created! Check your email to confirm.", "Adresse ou mot de passe incorrect.": "Incorrect email address or password.", "Confirmez votre adresse courriel avant de vous connecter.": "Confirm your email address before signing in.", "Trop de tentatives. Réessayez plus tard.": "Too many attempts. Try again later.", "Impossible de créer le compte. Vérifiez vos renseignements et réessayez.": "Unable to create the account. Check your details and try again.", "Impossible de vous connecter avec Google. Réessayez.": "Unable to sign in with Google. Try again.", "Votre adresse courriel semble invalide.": "Your email address appears to be invalid.", "Connexion impossible. Réessayez.": "Unable to sign in. Please try again.", "Création...": "Creating account...", "Afficher": "Show", "Masquer": "Hide", "Afficher le mot de passe": "Show password", "Masquer le mot de passe": "Hide password", "Afficher la confirmation du mot de passe": "Show password confirmation", "Masquer la confirmation du mot de passe": "Hide password confirmation", "Confirmer le mot de passe": "Confirm password", "Vérifiez votre courriel": "Check your email", "Ouvrez le courriel de Marmito.": "Open the email from Marmito.", "Cliquez sur le lien de confirmation.": "Click the confirmation link.", "Revenez ici et connectez-vous.": "Come back here and sign in.", "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.": "Unable to reach the server. Check your connection and try again.", "Réponse en attente": "Waiting for a response", "Si l’inscription est possible, un courriel sera envoyé à :": "If sign-up is possible, an email will be sent to:", "Nous n’avons pas encore reçu de réponse du serveur. Votre inscription a peut-être été reçue pour :": "We have not received a response from the server yet. Your sign-up may have been received for:", "Vérifiez votre courriel dans quelques minutes, ou revenez à la connexion. Ne recommencez pas l’inscription tout de suite.": "Check your email in a few minutes, or go back to sign in. Do not start the sign-up again right away.", "Rien reçu après quelques minutes ? Vérifiez vos courriels indésirables. Vous avez déjà un compte ? Utilisez « Retour à la connexion ».": "Nothing after a few minutes? Check your spam folder. Already have an account? Use \"Back to sign in\".", "Si l’inscription est possible, un courriel de confirmation sera envoyé.": "If sign-up is possible, a confirmation email will be sent."};
 const authParams = new URLSearchParams(location.search);
 let authLang = 'fr';
 try {
@@ -680,24 +722,155 @@ async function doLogin(){
   } catch(e) { showMsg(authError(e,'Connexion impossible. Réessayez.'),'error');btn.disabled=false;btn.textContent=authT("Se connecter"); }
 }
 
+let signupPending=false;      // vrai tant que la vraie requete Supabase n'est pas terminee (meme apres le delai)
+let signupLoading=false;      // vrai seulement pendant l'affichage du chargement
+let signupEmailSent='';
+function signupRefreshButton(){
+  const btn=document.getElementById('btn-signup');
+  btn.disabled=signupPending||signupLoading;
+  btn.classList.toggle('is-loading',signupLoading);
+  btn.setAttribute('aria-busy',signupLoading?'true':'false');
+  btn.textContent=authT(signupLoading?'Création...':'Créer mon compte');
+  for(const id of ['signup-email','signup-pass','signup-confirm']) document.getElementById(id).readOnly=signupLoading;
+}
+function isSignupNetworkError(e){
+  return e instanceof TypeError||e?.name==='AuthRetryableFetchError'||e?.status===0;
+}
+function isAccountExistsError(e){
+  const code=String(e?.code||'');
+  const message=String(e?.message||'').toLowerCase();
+  return code==='user_already_exists'||code==='email_exists'||/already (registered|exists)|user already|email.*already/.test(message);
+}
+function signupErrorMessage(e){
+  if(isSignupNetworkError(e)) return 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+  return authError(e,'Impossible de créer le compte. Vérifiez vos renseignements et réessayez.');
+}
+function resetSignupPasswordFields(){
+  for(const id of ['signup-pass','signup-confirm']){
+    const input=document.getElementById(id);
+    input.value='';input.type='password';
+  }
+  document.querySelectorAll('.pw-toggle').forEach(btn=>btn.__sync&&btn.__sync());
+}
+function signupContextActive(){
+  return document.getElementById('signup-form').style.display!=='none'||!document.getElementById('signup-success').hidden;
+}
+function showSignupScreen(mode,email){
+  // mode 'neutral' : meme ecran pour compte nouveau, compte existant ou reponse acceptee.
+  // mode 'pending' : reponse en retard, resultat incertain (on ne pretend pas que l'inscription a echoue).
+  const pending=mode==='pending';
+  clearMsg();
+  document.getElementById('signup-success-title').textContent=authT(pending?'Réponse en attente':'Vérifiez votre courriel');
+  document.getElementById('signup-success-lead').textContent=authT(pending
+    ?'Nous n’avons pas encore reçu de réponse du serveur. Votre inscription a peut-être été reçue pour :'
+    :'Si l’inscription est possible, un courriel sera envoyé à :');
+  document.getElementById('signup-sent-to').textContent=email;
+  document.getElementById('signup-steps').style.display=pending?'none':'';
+  document.getElementById('signup-success-note').textContent=authT(pending
+    ?'Vérifiez votre courriel dans quelques minutes, ou revenez à la connexion. Ne recommencez pas l’inscription tout de suite.'
+    :'Rien reçu après quelques minutes ? Vérifiez vos courriels indésirables. Vous avez déjà un compte ? Utilisez « Retour à la connexion ».');
+  resetSignupPasswordFields();
+  for(const id of ['login-form','recovery-form','new-password-form','signup-form']) document.getElementById(id).style.display='none';
+  document.querySelector('.tabs').style.display='none';
+  document.getElementById('auth-google-divider').style.display='none';
+  document.getElementById('auth-google-button').style.display='none';
+  document.getElementById('signup-success').hidden=false;
+  document.getElementById('signup-success-title').focus();
+}
+function backToLoginFromSignup(){
+  const sent=document.getElementById('signup-sent-to').textContent;
+  document.getElementById('signup-success').hidden=true;
+  document.querySelector('.tabs').style.display='';
+  document.getElementById('auth-google-divider').style.display='';
+  document.getElementById('auth-google-button').style.display='';
+  document.getElementById('signup-email').value='';
+  resetSignupPasswordFields();
+  switchTab('login');
+  document.getElementById('login-email').value=sent;
+  signupRefreshButton();
+}
+function restoreSignupFormWithError(text){
+  document.getElementById('signup-success').hidden=true;
+  document.querySelector('.tabs').style.display='';
+  document.getElementById('auth-google-divider').style.display='';
+  document.getElementById('auth-google-button').style.display='';
+  switchTab('signup');
+  showMsg(text,'error');
+}
+async function applySignupOutcome(email,out,late){
+  const wasPendingScreen=!document.getElementById('signup-success').hidden;
+  if(out.exception===undefined&&!out.error&&out.data&&out.data.session){
+    // Session tardive : on n'ouvre pas l'application de force si l'utilisatrice est ailleurs,
+    // ou si une connexion est en cours (onAuthStateChange gère déjà toute session valide, une seule fois).
+    const loginBusy=document.getElementById('btn-login').disabled;
+    if(late&&(!signupContextActive()||loginBusy||passwordRecoveryActive)) return;
+    await goToAppOnce(out.data.session); return;
+  }
+  const failure=out.exception!==undefined?out.exception:out.error;
+  const neutral=out.exception===undefined&&(!out.error||isAccountExistsError(out.error));
+  if(!signupContextActive()){
+    // L'utilisateur a quitte l'inscription (retour a la connexion, autre onglet de la page) pendant l'attente.
+    if(neutral) showMsg('Si l’inscription est possible, un courriel de confirmation sera envoyé.','success');
+    return;
+  }
+  if(neutral){ showSignupScreen('neutral',email); return; }
+  const text=signupErrorMessage(failure);
+  if(wasPendingScreen) restoreSignupFormWithError(text); else showMsg(text,'error');
+}
+function waitSignup(email,pass,options,ms){
+  // La requete reelle n'est jamais annulee : on garde donc un verrou jusqu'a son vrai resultat.
+  const real=Promise.resolve().then(()=>sb.auth.signUp({email,password:pass,options}))
+    .then(r=>({data:r?.data,error:r?.error||null}),e=>({exception:e}));
+  let timer;
+  const timeout=new Promise(res=>{timer=setTimeout(()=>res({timeout:true}),ms);});
+  return {real,first:Promise.race([real,timeout]).then(r=>{clearTimeout(timer);return r;})};
+}
+function initPasswordToggles(){
+  document.querySelectorAll('.pw-toggle').forEach(btn=>{
+    const input=document.getElementById(btn.dataset.target);
+    const sync=()=>{
+      const shown=input.type==='text';
+      btn.textContent=authT(shown?'Masquer':'Afficher');
+      btn.setAttribute('aria-pressed',shown?'true':'false');
+      btn.setAttribute('aria-label',authT(shown?btn.dataset.hideLabel:btn.dataset.showLabel));
+    };
+    btn.__sync=sync;
+    btn.addEventListener('click',()=>{input.type=input.type==='password'?'text':'password';sync();});
+    sync();
+  });
+}
+
 async function doSignup(){
+  if(signupPending||signupLoading) return;   // aucune soumission concurrente tant que la requete reelle dure
+  if(document.getElementById('signup-form').style.display==='none') return;
   const email=document.getElementById('signup-email').value.trim();
   const pass=document.getElementById('signup-pass').value;
-  if(!email||!pass){showMsg('Remplissez tous les champs.','error');return;}
+  const confirmation=document.getElementById('signup-confirm').value;
+  if(!email||!pass||!confirmation){showMsg('Remplissez tous les champs.','error');return;}
   if(pass.length<8){showMsg('Le mot de passe doit avoir au moins 8 caractères.','error');return;}
-  const btn=document.getElementById('btn-signup');
-  btn.disabled=true;btn.textContent=authT("Creation...");
-  // V61 : transmettre le code en métadonnées, en plus du stockage local.
-  // La validation et l'association définitive restent du ressort de la RPC Supabase.
+  if(pass!==confirmation){showMsg('Les deux mots de passe ne correspondent pas.','error');return;}
+  signupPending=true;signupLoading=true;signupRefreshButton();
   let referralCode = null;
   try { referralCode = localStorage.getItem('marmito-pending-ref'); } catch(e) {}
   if (referralCode && !/^[A-Z0-9]{6,24}$/.test(referralCode)) referralCode = null;
   // Aucun consentement n’est inventé dans les métadonnées du compte.
   const signupOptions = referralCode ? { data: { marmito_referral_code: referralCode } } : {};
-  const{data,error}=await sb.auth.signUp({email,password:pass,options:signupOptions});
-  if(error){showMsg(authError(error,'Impossible de créer le compte. Vérifiez vos renseignements et réessayez.'),'error');btn.disabled=false;btn.textContent=authT("Créer mon compte");}
-  else if(data?.session) await goToAppOnce(data.session);
-  else showMsg('Compte créé ! Vérifiez votre courriel pour confirmer.','success');
+  const {real,first}=waitSignup(email,pass,signupOptions,20000);
+  // Le verrou n'est levé que lorsque la vraie requête se termine, jamais au simple délai dépassé.
+  real.then(()=>{signupPending=false;signupRefreshButton();});
+  let out;
+  try { out=await first; }
+  catch(e){ out={exception:e}; }
+  signupLoading=false;signupRefreshButton();
+  if(out.timeout){
+    // N'impose l'écran d'attente que si l'utilisatrice est encore dans l'inscription
+    // (pas si elle est déjà revenue à la connexion ou à la récupération du mot de passe).
+    if(signupContextActive()) showSignupScreen('pending',email);
+    const late=await real;                 // reponse tardive : traitee quand elle arrive
+    await applySignupOutcome(email,late,true);
+    return;
+  }
+  await applySignupOutcome(email,out,false);
 }
 
 async function doGoogle(){
@@ -718,6 +891,7 @@ document.addEventListener('keydown',e=>{
   else if(loginVisible)doLogin();else doSignup();
 });
 
+initPasswordToggles();
 if(new URLSearchParams(location.search).get('signup')==='1')switchTab('signup');
 finishAuthReturn();
 </script>
