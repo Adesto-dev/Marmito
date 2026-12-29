@@ -4317,7 +4317,7 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       const {data:authSession}=await sb.auth.getSession();
       const session=authSession?.session;
       if(!session?.access_token||session.user?.id!==uid||currentUser?.id!==uid)throw new Error('session');
-      const res=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({plan})});
+      const res=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({plan,lang:currentLang==='en'?'en':'fr'})});
       const json=await res.json();
       if(currentUser?.id!==uid||!document.getElementById('pricing-overlay')?.classList.contains('open'))return;
       if(res.status===409&&json.code==='MANAGE_SUBSCRIPTION'){manageSubscription();return;}

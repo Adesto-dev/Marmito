@@ -20,6 +20,8 @@ module.exports = async (req, res) => {
   try {
     const { user, admin } = await requireIdentity(req);
     const plan = req.body?.plan;
+    const lang = req.body?.lang;
+    const locale = lang === 'fr' ? 'fr-CA' : lang === 'en' ? 'en' : 'auto';
 
     if (!['saveur', 'chef'].includes(plan)) {
       return res.status(400).json({
@@ -172,6 +174,8 @@ module.exports = async (req, res) => {
       ownedUnpaid(s) &&
       s.status === 'open' &&
       s.metadata.plan === plan &&
+      s.consent_collection?.terms_of_service === 'required' &&
+      (s.locale || 'auto') === locale &&
       !!s.url;
 
     const pending = await sessions.list({
@@ -205,14 +209,14 @@ module.exports = async (req, res) => {
         return pendingConflict();
       }
 
-      // Même forfait : réutiliser la session existante.
+      // Réutiliser seulement une session au même forfait, consentement et locale.
       if (canReuse(open)) {
         return res.status(200).json({
           url: open.url
         });
       }
 
-      // Autre forfait : expirer uniquement la session impayée.
+      // Configuration différente : expirer uniquement la session impayée.
       let expired;
 
       try {
@@ -234,6 +238,8 @@ module.exports = async (req, res) => {
 
     const params = {
       mode: 'subscription',
+      locale,
+      consent_collection: { terms_of_service: 'required' },
       payment_method_types: ['card'],
       line_items: [
         {
