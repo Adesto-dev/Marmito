@@ -163,11 +163,48 @@ h1,h2,h3{font-family:var(--m-display)}
 .m67-public-cta{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;color:white!important;background:#204735;text-decoration:none;font-weight:700}
 .m67-public-cta:hover{background:#315940}
 @media(max-width:700px){.m67-public-details{padding:14px}.m67-public-cta{justify-content:center;width:100%;box-sizing:border-box}.m67-public-region-name{font-size:13px}}
-</style></head>
+</style><style id="marmito-festive-2027-style">
+.marmito-festive-banner{display:none}
+html.marmito-festive-2027 .marmito-festive-banner{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:13px 24px;text-align:center;box-sizing:border-box;
+  background:radial-gradient(ellipse at 5% 0%,#35634b 0%,transparent 56%),linear-gradient(110deg,#205342,#173e32);
+  color:#fff8ec;border-bottom:1px solid #c6a15b;overflow:hidden;
+}
+.marmito-festive-banner .festive-spark{flex:none;color:#e9ca86;font-size:26px;line-height:1}
+.marmito-festive-banner .festive-copy{min-width:0}
+.marmito-festive-banner .festive-title{display:block;color:#fff3d7;font:700 clamp(18px,2.3vw,24px)/1.22 Georgia,serif;letter-spacing:.15px;margin:0}
+.marmito-festive-banner .festive-message{display:block;color:#fff8ec;font-size:13px;line-height:1.45;margin:4px 0 0}
+@media(max-width:600px){
+ html.marmito-festive-2027 .marmito-festive-banner{gap:9px;padding:12px 12px}
+ .marmito-festive-banner .festive-spark{font-size:19px}
+}
+html.marmito-festive-2027 .hero{background:radial-gradient(ellipse at 15% 17%,#f8e9c9,transparent 48%),linear-gradient(135deg,#f8f0e3,#e5ecdd)}
+html.marmito-festive-2027 .hero .hero-photo{outline:1px solid #c6a15b;outline-offset:5px}
+html.marmito-festive-2027 .hero .hero-stamp{background:#8b303f;color:#fff8ec}
+</style>
+<script id="marmito-festive-2027-clock">
+(function () {
+  const start = Date.parse('2026-12-30T00:00:00-05:00');
+  const end = Date.parse('2027-01-08T00:00:00-05:00');
+  let timer;
+  function refresh() {
+    clearTimeout(timer);
+    const now = Date.now();
+    document.documentElement.classList.toggle('marmito-festive-2027', now >= start && now < end);
+    const next = now < start ? start : now < end ? end : null;
+    if (next !== null) timer = setTimeout(refresh, Math.min(next - now, 2147483647));
+  }
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', refresh);
+})();
+</script>
+</head>
 <body>
 <a href="#main" id="skip">Skip to content</a>
 <header><div class="wrap"><a aria-label="Marmito home" class="brand" href="/landing-en.html">MARMITO<span>✦</span></a><nav aria-label="Main navigation"><a class="nav-anchor" data-en="Features" data-fr="Fonctionnalités" href="#fonctionnalites">Features</a><a class="nav-anchor" data-en="Plans" data-fr="Forfaits" href="#forfaits">Plans</a><a aria-label="Switch to French" class="lang" id="language" href="/landing.html" hreflang="fr" lang="fr">FR</a><a class="btn btn-outline" data-en="Sign in" data-fr="Connexion" href="/auth.html?lang=en">Sign in</a></nav></div></header>
-<main id="main"><section class="hero"><div class="wrap"><div><div class="eyebrow" data-en="Cooking without borders" data-fr="La cuisine sans frontières">Cooking without borders</div><h1 data-en="Bring the world to your kitchen." data-fr="Le monde se cuisine chez vous.">Bring the world to your kitchen.</h1><p class="lead" data-en="Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place." data-fr="Explorez un catalogue de 418 recettes du monde selon votre forfait, cuisinez pas à pas et retrouvez toutes vos idées gourmandes au même endroit.">Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place.</p><div class="hero-actions"><a class="btn btn-primary" data-en="Get started free →" data-fr="Commencer gratuitement →" href="/auth.html?signup=1&amp;lang=en">Get started free →</a><a class="btn btn-outline" data-en="Explore plans" data-fr="Voir les forfaits" href="#forfaits">Explore plans</a></div><p class="small-note" data-en="World recipes · Guided cooking · 7-day meal planning" data-fr="Recettes du monde · Cuisine guidée · Planification sur 7 jours">World recipes · Guided cooking · 7-day meal planning</p></div><div class="hero-photo"><img alt="Assortment of cooked dishes" loading="eager" src="/landing-food.jpg"/><div class="hero-stamp" data-en="Flavors from near and far" data-fr="Des saveurs d'ici et d'ailleurs">Flavors from near and far</div></div></div></section>
+<main id="main"><aside class="marmito-festive-banner"><span class="festive-spark" aria-hidden="true">✦</span><div class="festive-copy"><span class="festive-title" data-fr="Bonne année 2027 !" data-en="Happy New Year 2027!">Happy New Year 2027!</span><span class="festive-message" data-fr="Marmito vous souhaite une année pleine de saveurs et de moments à partager." data-en="Marmito wishes you a year filled with flavor and moments to share.">Marmito wishes you a year filled with flavor and moments to share.</span></div><span class="festive-spark" aria-hidden="true">✦</span></aside><section class="hero"><div class="wrap"><div><div class="eyebrow" data-en="Cooking without borders" data-fr="La cuisine sans frontières">Cooking without borders</div><h1 data-en="Bring the world to your kitchen." data-fr="Le monde se cuisine chez vous.">Bring the world to your kitchen.</h1><p class="lead" data-en="Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place." data-fr="Explorez un catalogue de 418 recettes du monde selon votre forfait, cuisinez pas à pas et retrouvez toutes vos idées gourmandes au même endroit.">Explore a catalogue of 418 recipes from around the world according to your plan, cook step by step, and keep all your favorite ideas in one place.</p><div class="hero-actions"><a class="btn btn-primary" data-en="Get started free →" data-fr="Commencer gratuitement →" href="/auth.html?signup=1&amp;lang=en">Get started free →</a><a class="btn btn-outline" data-en="Explore plans" data-fr="Voir les forfaits" href="#forfaits">Explore plans</a></div><p class="small-note" data-en="World recipes · Guided cooking · 7-day meal planning" data-fr="Recettes du monde · Cuisine guidée · Planification sur 7 jours">World recipes · Guided cooking · 7-day meal planning</p></div><div class="hero-photo"><img alt="Assortment of cooked dishes" loading="eager" src="/landing-food.jpg"/><div class="hero-stamp" data-en="Flavors from near and far" data-fr="Des saveurs d'ici et d'ailleurs">Flavors from near and far</div></div></div></section>
 <section class="section" id="fonctionnalites" style="background:#f7f6ed"><div class="wrap">
  <h2>More than recipes.</h2><p class="section-sub">Discover, plan, organize and cook with Marmito.</p>
  <div class="m63-feature-grid"><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/recettes-du-monde.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>418 world recipes</h3><p>Explore new culinary cultures.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/plan-repas.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>7-day meal plan</h3><p>Organize meals around your tastes.</p><span class="m63-plan-label">Saveur / Chef</span></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/batch-cooking.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Batch Cooking</h3><p>Prepare several meals in one session.</p><span class="m63-plan-label">Saveur / Chef</span></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/liste-courses.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Shopping list</h3><p>Make everyday shopping easier.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/garde-manger.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Pantry</h3><p>Organize your ingredients and supplies.</p></article><article class="m63-feature"><div class="m63-feature-photo"><img src="/landing-images/conseils-astuces.webp" width="960" height="540" loading="lazy" decoding="async" alt=""></div><h3>Tips and tricks</h3><p>20 tips for using Marmito, included in all plans. 80 additional cooking tips with Chef.</p><span class="m63-plan-label">100 tips in the catalogue</span></article></div><p class="m63-feature-note">Features and recipe access depend on your selected plan.</p>
