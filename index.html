@@ -3210,6 +3210,8 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
     if (legacyUserBar) legacyUserBar.style.display = '';
     updateUserBar();
 
+    marmitoNotifyCancelledCheckout();
+
     // Handle ?upgraded=1 from Stripe success
     if (new URLSearchParams(location.search).get('upgraded') === '1') {
       await refreshPlan();
@@ -3220,6 +3222,17 @@ document.addEventListener('click',function(e){if(e.target.closest('[onclick*="se
       if(document.getElementById('marmito-subscription-overlay'))manageSubscription();
       else document.addEventListener('DOMContentLoaded',()=>manageSubscription(),{once:true});
     }
+  }
+
+  // Retour depuis Stripe : informer sans modifier le forfait ou le compte.
+  function marmitoNotifyCancelledCheckout() {
+    const url = new URL(location.href);
+    if (url.searchParams.get('cancelled') !== '1' || url.searchParams.get('upgraded') === '1') return;
+    url.searchParams.delete('cancelled');
+    try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch(e) {}
+    showToast(currentLang === 'en'
+      ? 'Checkout cancelled. You can try again anytime.'
+      : 'Paiement annulé. Tu peux réessayer quand tu veux.');
   }
 
   async function loadUserProfile() {
