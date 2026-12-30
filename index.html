@@ -10203,7 +10203,7 @@ translateNodes();
       hygiene:['Cuisson, décongélation, sécurité','Cooking, thawing, safety']
     };
     categories.forEach((key,i)=>{
-      const el=document.querySelector('#tips-overlay .tips-cat-tile[data-tips-category=+key+] .tips-cat-count');if(!el)return;
+      const el=document.querySelector(`#tips-overlay .tips-cat-tile[data-tips-category="${key}"] .tips-cat-count`);if(!el)return;
       const n=counts[key];
       el.textContent=n+' '+(en?(n===1?'tip':'tips'):(n===1?'conseil':'conseils'))+' • '+descriptions[key][en?1:0];
     });
