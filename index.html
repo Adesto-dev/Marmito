@@ -2463,6 +2463,12 @@ html.marmito-festive-2027 body:is(.marmito-v34-inner,.marmito-v114-recipe-open,.
   document.addEventListener('visibilitychange', refresh);
 })();
 </script>
+<!-- Mesure d'audience Vercel : les parametres d'adresse (sauf utm_*) ne sont jamais envoyes -->
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k);});u.hash='';e.url=u.href;return e;}catch(x){return null;}});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header class="header">

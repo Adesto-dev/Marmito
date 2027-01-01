@@ -200,6 +200,12 @@ html.marmito-festive-2027 .hero .hero-stamp{background:#8b303f;color:#fff8ec}
   document.addEventListener('visibilitychange', refresh);
 })();
 </script>
+<!-- Mesure d'audience Vercel : les parametres d'adresse (sauf utm_*) ne sont jamais envoyes -->
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+window.va('beforeSend',function(e){try{var u=new URL(e.url);Array.from(u.searchParams.keys()).forEach(function(k){if(k.indexOf('utm_')!==0)u.searchParams.delete(k);});u.hash='';e.url=u.href;return e;}catch(x){return null;}});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a href="#main" id="skip">Aller au contenu</a>
